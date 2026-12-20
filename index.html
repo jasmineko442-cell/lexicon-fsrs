@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Lexicon FSRS" />
+  <meta name="apple-mobile-web-app-title" content="Lexicon" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" id="meta-theme-color" content="#0f1117" />
-  <title>Lexicon FSRS — Spaced Repetition</title>
+  <title>Lexicon</title>
 
-  <!-- Dynamic Manifest & Crisp 180x180 PNG Apple Touch Icon (populated immediately via JS) -->
+  <!-- Dynamic Manifest & Static PNG Icons -->
   <link id="pwa-manifest" rel="manifest" href="" />
-  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
 
   <!-- Scholarly Multi-Script Fonts (with graceful offline system fallbacks) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -213,9 +214,11 @@
     <aside id="desktop-sidebar" class="hidden md:flex md:flex-col w-64 shrink-0 border-r border-slate-200 dark:border-[#1f2433] bg-white dark:bg-[#0f1117]">
       <div class="p-5 flex items-center justify-between border-b border-slate-100 dark:border-[#1f2433]">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-sky-500 text-white flex items-center justify-center font-bold text-sm">Lx</div>
+          <div class="w-8 h-8 rounded-xl overflow-hidden p-0 shrink-0 flex items-center justify-center font-bold text-sm" style="background-color: #1c0d36; color: #e5b84b;">
+            <img src="./icon.png" alt="Lexicon" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block;" onerror="this.style.display='none'; this.parentElement.textContent='L';" />
+          </div>
           <div>
-            <h1 class="font-bold text-sm tracking-tight leading-none">Lexicon FSRS</h1>
+            <h1 class="font-bold text-sm tracking-tight leading-none">Lexicon</h1>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Offline Spaced Repetition</p>
           </div>
         </div>
@@ -257,8 +260,10 @@
       <header class="md:hidden solid-header shrink-0 z-20">
         <div class="h-12 flex items-center justify-between">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-7 h-7 rounded-lg bg-sky-500 text-white flex items-center justify-center font-bold text-xs shrink-0">Lx</div>
-            <span id="mobile-header-title" class="font-bold text-base tracking-tight truncate">Lexicon FSRS</span>
+            <div class="w-7 h-7 rounded-lg overflow-hidden p-0 shrink-0 flex items-center justify-center font-bold text-xs" style="background-color: #1c0d36; color: #e5b84b;">
+              <img src="./icon.png" alt="Lexicon" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block;" onerror="this.style.display='none'; this.parentElement.textContent='L';" />
+            </div>
+            <span id="mobile-header-title" class="font-bold text-base tracking-tight truncate">Lexicon</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <span id="mobile-network-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1" title="Online"></span>
@@ -308,52 +313,27 @@
 
   <script>
     /*************************************************************************
-     * 0. INLINE PWA MANIFEST & CRISP 180x180 PNG APPLE-TOUCH-ICON
+     * 0. INLINE PWA MANIFEST (USING ./icon.png)
      *************************************************************************/
     (function setupPWAHeaders() {
-      // Render a crisp 180x180 PNG icon via Canvas for iOS Home Screen
       try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 180;
-        canvas.height = 180;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#0f1117';
-        ctx.fillRect(0, 0, 180, 180);
-
-        // Accent bars
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.roundRect(36, 46, 108, 20, 10);
-        ctx.roundRect(36, 80, 82, 20, 10);
-        ctx.roundRect(36, 114, 58, 20, 10);
-        ctx.fill();
-
-        // Gold dot
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath();
-        ctx.arc(130, 124, 16, 0, Math.PI * 2);
-        ctx.fill();
-
-        const pngDataUrl = canvas.toDataURL('image/png');
-        const iconLink = document.getElementById('apple-touch-icon-link');
-        if (iconLink) iconLink.href = pngDataUrl;
-
+        const iconUrl = new URL('./icon.png', window.location.href).href;
         const manifestObj = {
-          name: 'Lexicon FSRS',
+          name: 'Lexicon',
           short_name: 'Lexicon',
           start_url: '.',
           display: 'standalone',
           background_color: '#0f1117',
           theme_color: '#0f1117',
           icons: [
-            { src: pngDataUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }
+            { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
           ]
         };
         const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
         const manifestLink = document.getElementById('pwa-manifest');
         if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
       } catch (e) {
-        console.warn('PWA icon/manifest setup skipped:', e);
+        console.warn('PWA manifest setup skipped:', e);
       }
     })();
 
@@ -1901,13 +1881,13 @@
      *************************************************************************/
     function updateNavStyles() {
       const titles = {
-        decks: 'Lexicon FSRS',
+        decks: 'Lexicon',
         'deck-detail': 'Deck',
         study: 'Study',
         import: 'Import',
         settings: 'Sync & Settings'
       };
-      document.getElementById('mobile-header-title').textContent = titles[currentView] || 'Lexicon FSRS';
+      document.getElementById('mobile-header-title').textContent = titles[currentView] || 'Lexicon';
 
       const activeKey = currentView === 'deck-detail' ? 'decks' : currentView;
       document.querySelectorAll('.nav-btn').forEach(btn => {
