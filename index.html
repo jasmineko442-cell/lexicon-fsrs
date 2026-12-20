@@ -1,25 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" class="antialiased">
+<html lang="en" class="dark antialiased">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Lexicon FSRS" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Lexicon" />
-  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-  <title>Lexicon — Offline Spaced Repetition</title>
+  <meta name="theme-color" id="meta-theme-color" content="#0f1117" />
+  <title>Lexicon FSRS — Spaced Repetition</title>
 
-  <!-- Inline SVG App Icon for iOS Home Screen -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M45 55h90v18H45zm0 32h70v18H45zm0 32h50v18H45z' fill='%2338bdf8'/%3E%3Ccircle cx='132' cy='125' r='16' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <!-- Dynamic Manifest & Crisp 180x180 PNG Apple Touch Icon (populated immediately via JS) -->
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="" />
 
-  <!-- Inline Data-URI Web App Manifest for Standalone PWA Installation -->
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Lexicon%20FSRS%22%2C%22short_name%22%3A%22Lexicon%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520180%2520180%27%253E%253Crect%2520width%3D%27180%27%2520height%3D%27180%27%2520rx%3D%2740%27%2520fill%3D%27%25230f172a%27%2F%253E%253Cpath%2520d%3D%27M45%252055h90v18H45zm0%252032h70v18H45zm0%252032h50v18H45z%27%2520fill%3D%27%252338bdf8%27%2F%253E%253Ccircle%2520cx%3D%27132%27%2520cy%3D%27125%27%2520r%3D%2716%27%2520fill%3D%27%2523fbbf24%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22180x180%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
-
-  <!-- Google Fonts for Scholarly Multi-Script Typography (graceful offline system fallbacks) -->
+  <!-- Scholarly Multi-Script Fonts (with graceful offline system fallbacks) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif+Hebrew:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Frank+Ruhl+Libre:wght@400;500;700&family=Gentium+Plus:ital,wght@0,400;0,700&family=Inter:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -28,8 +26,13 @@
       darkMode: 'class',
       theme: {
         extend: {
+          colors: {
+            obsidian: '#0f1117',
+            surface: '#161922',
+            surfaceHover: '#1d212e'
+          },
           fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
           }
         }
       }
@@ -40,207 +43,323 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
     :root {
+      --bg-app: #f8fafc;
+      --bg-bar: #ffffff;
+      --border-bar: #e2e8f0;
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
       --sal: env(safe-area-inset-left, 0px);
       --sar: env(safe-area-inset-right, 0px);
     }
 
+    html.dark {
+      --bg-app: #0f1117;
+      --bg-bar: #0f1117;
+      --border-bar: #1f2433;
+    }
+
+    /* Exact iPhone 17 Standalone Viewport Lock (402x874 / 100dvh) */
     html, body {
+      width: 100%;
       height: 100%;
-      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+      background-color: var(--bg-app);
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .safe-top { padding-top: max(0.75rem, var(--sat)); }
-    .safe-bottom { padding-bottom: max(0.5rem, var(--sab)); }
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+      background-color: var(--bg-app);
+    }
 
-    /* Invisible under-the-hood multi-script typography rules */
-    .typo-arabic {
-      font-family: 'Amiri', 'Noto Naskh Arabic', 'Geeza Pro', 'Arabic Typesetting', serif;
-      font-size: 2.25rem;
+    @media (min-width: 768px) {
+      #app {
+        flex-direction: row;
+      }
+    }
+
+    /* Solid opaque bars — ZERO backdrop-filter / blur, ZERO transforms */
+    .solid-header {
+      background-color: var(--bg-bar);
+      border-bottom: 1px solid var(--border-bar);
+      padding-top: var(--sat);
+      padding-left: max(1rem, var(--sal));
+      padding-right: max(1rem, var(--sar));
+    }
+
+    .solid-bottom-nav {
+      background-color: var(--bg-bar);
+      border-top: 1px solid var(--border-bar);
+      padding-bottom: max(var(--sab), 10px);
+      padding-left: max(0.5rem, var(--sal));
+      padding-right: max(0.5rem, var(--sar));
+    }
+
+    /* Inner scroll container — only this pane scrolls */
+    .scroll-pane {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Prevent iOS Safari auto-zoom on focus (strict 16px minimum) */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    /* Minimum 44px touch targets for interactive controls */
+    .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    /* Invisible multi-script typography & diacritic clearance */
+    .script-arabic {
+      font-family: 'Amiri', 'Geeza Pro', 'Arabic Typesetting', serif;
+      font-size: 2.2rem;
       line-height: 2.15;
       letter-spacing: 0;
     }
-    .typo-arabic-sm {
-      font-family: 'Amiri', 'Noto Naskh Arabic', 'Geeza Pro', 'Arabic Typesetting', serif;
-      font-size: 1.45rem;
+    .script-arabic-sm {
+      font-family: 'Amiri', 'Geeza Pro', 'Arabic Typesetting', serif;
+      font-size: 1.4rem;
       line-height: 2.0;
     }
 
-    .typo-hebrew {
-      font-family: 'Noto Serif Hebrew', 'Ezra SIL', 'SBL Hebrew', 'Times New Roman', serif;
-      font-size: 2.25rem;
+    .script-hebrew {
+      font-family: 'Frank Ruhl Libre', 'SBL Hebrew', 'Times New Roman', serif;
+      font-size: 2.2rem;
       line-height: 2.0;
       letter-spacing: 0;
     }
-    .typo-hebrew-sm {
-      font-family: 'Noto Serif Hebrew', 'Ezra SIL', 'SBL Hebrew', 'Times New Roman', serif;
-      font-size: 1.45rem;
+    .script-hebrew-sm {
+      font-family: 'Frank Ruhl Libre', 'SBL Hebrew', 'Times New Roman', serif;
+      font-size: 1.4rem;
       line-height: 1.9;
     }
 
-    .typo-devanagari {
-      font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', sans-serif;
-      font-size: 2.1rem;
+    .script-devanagari {
+      font-family: 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', serif;
+      font-size: 2.05rem;
       line-height: 1.9;
     }
-    .typo-devanagari-sm {
-      font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', sans-serif;
+    .script-devanagari-sm {
+      font-family: 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', serif;
       font-size: 1.3rem;
       line-height: 1.85;
     }
 
-    .typo-greek {
-      font-family: 'Gentium Plus', 'Noto Serif', 'Times New Roman', serif;
-      font-size: 2.0rem;
+    .script-greek {
+      font-family: 'Gentium Plus', 'Times New Roman', serif;
+      font-size: 1.95rem;
       line-height: 1.7;
     }
-    .typo-greek-sm {
-      font-family: 'Gentium Plus', 'Noto Serif', 'Times New Roman', serif;
+    .script-greek-sm {
+      font-family: 'Gentium Plus', 'Times New Roman', serif;
       font-size: 1.25rem;
       line-height: 1.6;
     }
 
-    .typo-default {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      font-size: 1.75rem;
-      line-height: 1.5;
+    .script-default {
+      font-family: 'Gentium Plus', 'Inter', Georgia, serif;
+      font-size: 1.7rem;
+      line-height: 1.45;
     }
-    .typo-default-sm {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    .script-default-sm {
+      font-family: 'Inter', -apple-system, sans-serif;
       font-size: 1rem;
       line-height: 1.5;
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* Subtle opacity fade only (no transform blur) */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
-    .animate-fade-up {
-      animation: fadeUp 0.18s ease-out forwards;
+    .animate-fade {
+      animation: fadeIn 0.14s ease-out forwards;
     }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    /* Subtle scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 999px; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans selection:bg-sky-500/20">
+<body class="text-slate-900 dark:text-slate-100 font-sans selection:bg-sky-500/25">
 
-  <!-- Shared Language Presets Datalist (supports presets + any custom typed language) -->
-  <datalist id="language-presets"></datalist>
+  <!-- App Shell (locked to 100dvh) -->
+  <div id="app">
 
-  <!-- App Shell -->
-  <div id="app" class="flex h-full w-full overflow-hidden">
-
-    <!-- Desktop Sidebar -->
-    <aside id="desktop-sidebar" class="hidden md:flex md:flex-col w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 transition-all duration-200">
-      <div class="p-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+    <!-- Desktop Sidebar (>= 768px) -->
+    <aside id="desktop-sidebar" class="hidden md:flex md:flex-col w-64 shrink-0 border-r border-slate-200 dark:border-[#1f2433] bg-white dark:bg-[#0f1117]">
+      <div class="p-5 flex items-center justify-between border-b border-slate-100 dark:border-[#1f2433]">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-sky-500 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-            Lx
-          </div>
+          <div class="w-8 h-8 rounded-xl bg-sky-500 text-white flex items-center justify-center font-bold text-sm">Lx</div>
           <div>
-            <h1 class="font-bold text-sm tracking-tight leading-none">Lexicon</h1>
+            <h1 class="font-bold text-sm tracking-tight leading-none">Lexicon FSRS</h1>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Offline Spaced Repetition</p>
           </div>
         </div>
       </div>
 
       <nav class="flex-1 p-3 space-y-1">
-        <button data-nav="decks" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
-          <span>Decks &amp; Folders</span>
+        <button data-nav="decks" class="nav-btn touch-target w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+          <span>Decks</span>
         </button>
-        <button data-nav="study" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <button data-nav="study" class="nav-btn touch-target w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
           <span>Study</span>
         </button>
-        <button data-nav="import" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
-          <span>Import / Export</span>
+        <button data-nav="import" class="nav-btn touch-target w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+          <span>Import</span>
         </button>
-        <button data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <button data-nav="settings" class="nav-btn touch-target w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span>Sync &amp; Settings</span>
         </button>
       </nav>
 
-      <div class="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+      <div class="p-4 border-t border-slate-100 dark:border-[#1f2433] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span id="sidebar-network-badge" class="inline-flex items-center gap-1.5 font-medium">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
         </span>
-        <button id="sidebar-theme-btn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle theme">
+        <button id="sidebar-theme-btn" class="touch-target flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-[#1d212e] transition-colors" title="Toggle theme" aria-label="Toggle theme">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
       </div>
     </aside>
 
-    <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-w-0 h-full">
-      <!-- Mobile Header -->
-      <header class="md:hidden safe-top px-4 pb-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between shrink-0 z-10">
-        <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-sky-500 text-white flex items-center justify-center font-bold text-xs">Lx</div>
-          <span id="mobile-header-title" class="font-bold text-base tracking-tight">Lexicon</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="mobile-network-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500" title="Online"></span>
-          <button id="mobile-theme-btn" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Toggle Theme">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-          </button>
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-0 h-full">
+
+      <!-- Mobile Solid Opaque Header (integrates iPhone 17 Dynamic Island safe area) -->
+      <header class="md:hidden solid-header shrink-0 z-20">
+        <div class="h-12 flex items-center justify-between">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-lg bg-sky-500 text-white flex items-center justify-center font-bold text-xs shrink-0">Lx</div>
+            <span id="mobile-header-title" class="font-bold text-base tracking-tight truncate">Lexicon FSRS</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <span id="mobile-network-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1" title="Online"></span>
+            <button id="mobile-theme-btn" class="touch-target flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 active:bg-slate-100 dark:active:bg-[#1d212e]" aria-label="Toggle Theme">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+          </div>
         </div>
       </header>
 
-      <!-- Scrollable View Container -->
-      <main id="main-view" class="flex-1 overflow-y-auto px-4 py-5 md:px-8 md:py-7 pb-24 md:pb-10 max-w-5xl w-full mx-auto">
+      <!-- Scrollable Workspace Pane -->
+      <main id="main-view" class="scroll-pane px-4 py-4 md:px-8 md:py-7 w-full max-w-5xl mx-auto">
         <!-- Rendered dynamically by JS -->
       </main>
 
-      <!-- Mobile Bottom Navigation -->
-      <nav class="md:hidden safe-bottom fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 flex items-center justify-around px-2 pt-1.5 z-20">
-        <button data-nav="decks" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium transition-colors">
+      <!-- Mobile Solid Opaque Bottom Navigation (clears iPhone 17 Home Indicator) -->
+      <nav class="md:hidden solid-bottom-nav shrink-0 z-20 flex items-center justify-around pt-1">
+        <button data-nav="decks" class="mobile-nav-btn touch-target flex-1 flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[11px] font-medium">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
           <span>Decks</span>
         </button>
-        <button data-nav="study" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium transition-colors">
+        <button data-nav="study" class="mobile-nav-btn touch-target flex-1 flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[11px] font-medium">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
           <span>Study</span>
         </button>
-        <button data-nav="import" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium transition-colors">
+        <button data-nav="import" class="mobile-nav-btn touch-target flex-1 flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[11px] font-medium">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
           <span>Import</span>
         </button>
-        <button data-nav="settings" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span>Settings</span>
+        <button data-nav="settings" class="mobile-nav-btn touch-target flex-1 flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[11px] font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Sync</span>
         </button>
       </nav>
     </div>
   </div>
 
-  <!-- Modal Backdrop -->
-  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div id="modal-box" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-fade-up">
+  <!-- Modal Backdrop (opaque dim, no blur) -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div id="modal-box" class="bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#262b3d] rounded-2xl shadow-2xl w-full max-w-md max-h-[88dvh] overflow-y-auto animate-fade">
       <!-- Dynamic modal content -->
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-16 right-4 left-4 md:left-auto z-50 flex flex-col items-center md:items-end gap-2 pointer-events-none"></div>
 
   <script>
     /*************************************************************************
-     * 1. UTILITIES, LANGUAGE SYSTEM & INVISIBLE TYPOGRAPHY ENGINE
+     * 0. INLINE PWA MANIFEST & CRISP 180x180 PNG APPLE-TOUCH-ICON
      *************************************************************************/
-    const PRESET_LANGUAGES = [
-      'French', 'Classical Latin', 'Koine Greek', 'Vedic Sanskrit',
-      'Quranic Arabic', 'Egyptian Arabic', 'Biblical Hebrew', 'Italian',
-      'Russian', 'Turkish', 'Spanish', 'German', 'Japanese', 'Mandarin', 'English'
-    ];
+    (function setupPWAHeaders() {
+      // Render a crisp 180x180 PNG icon via Canvas for iOS Home Screen
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0f1117';
+        ctx.fillRect(0, 0, 180, 180);
 
+        // Accent bars
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.roundRect(36, 46, 108, 20, 10);
+        ctx.roundRect(36, 80, 82, 20, 10);
+        ctx.roundRect(36, 114, 58, 20, 10);
+        ctx.fill();
+
+        // Gold dot
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(130, 124, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+        const iconLink = document.getElementById('apple-touch-icon-link');
+        if (iconLink) iconLink.href = pngDataUrl;
+
+        const manifestObj = {
+          name: 'Lexicon FSRS',
+          short_name: 'Lexicon',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f1117',
+          theme_color: '#0f1117',
+          icons: [
+            { src: pngDataUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+      } catch (e) {
+        console.warn('PWA icon/manifest setup skipped:', e);
+      }
+    })();
+
+    /*************************************************************************
+     * 1. UTILITIES, LANGUAGES & INVISIBLE MULTI-SCRIPT LAYOUT ENGINE
+     *************************************************************************/
     const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9));
     const nowMs = () => Date.now();
     const normalizeText = (str) => (str || '').normalize('NFC').trim();
@@ -251,70 +370,63 @@
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
 
-    /**
-     * Invisible under-the-hood typography & directionality helper.
-     * Never exposes script names to the UI—strictly for rendering fidelity.
-     */
-    function getTypography(text) {
-      const s = normalizeText(text);
-      if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(s)) {
-        return { dir: 'rtl', cls: 'typo-arabic', smCls: 'typo-arabic-sm' };
-      }
-      if (/[\u0590-\u05FF]/.test(s)) {
-        return { dir: 'rtl', cls: 'typo-hebrew', smCls: 'typo-hebrew-sm' };
-      }
-      if (/[\u0900-\u097F]/.test(s)) {
-        return { dir: 'ltr', cls: 'typo-devanagari', smCls: 'typo-devanagari-sm' };
-      }
-      if (/[\u0370-\u03FF\u1F00-\u1FFF]/.test(s)) {
-        return { dir: 'ltr', cls: 'typo-greek', smCls: 'typo-greek-sm' };
-      }
-      return { dir: 'ltr', cls: 'typo-default', smCls: 'typo-default-sm' };
-    }
-
-    /**
-     * Deterministic color styling for Language pills.
-     */
-    const LANG_PALETTE = [
-      'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
-      'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-      'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-      'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300',
-      'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
-      'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300',
-      'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
-      'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300'
+    const LANGUAGE_PRESETS = [
+      'French',
+      'Classical Latin',
+      'Koine Greek',
+      'Vedic Sanskrit',
+      'Quranic Arabic',
+      'Egyptian Arabic',
+      'Biblical Hebrew',
+      'Italian',
+      'Russian',
+      'Turkish',
+      'Spanish',
+      'German',
+      'Japanese',
+      'Mandarin',
+      'English'
     ];
 
-    function getLanguageBadgeCls(lang) {
-      const clean = normalizeText(lang);
-      if (!clean) return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
-      let hash = 0;
-      for (let i = 0; i < clean.length; i++) {
-        hash = ((hash << 5) - hash) + clean.charCodeAt(i);
-        hash |= 0;
+    /**
+     * Invisible layout helper ONLY (never displays script names in UI).
+     * Applies dir="rtl" for Arabic/Hebrew and generous line-height/font stacks.
+     */
+    function getScriptLayout(text) {
+      const s = normalizeText(text);
+      if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(s)) {
+        return { dir: 'rtl', cls: 'script-arabic', smCls: 'script-arabic-sm' };
       }
-      return LANG_PALETTE[Math.abs(hash) % LANG_PALETTE.length];
+      if (/[\u0590-\u05FF]/.test(s)) {
+        return { dir: 'rtl', cls: 'script-hebrew', smCls: 'script-hebrew-sm' };
+      }
+      if (/[\u0900-\u097F]/.test(s)) {
+        return { dir: 'ltr', cls: 'script-devanagari', smCls: 'script-devanagari-sm' };
+      }
+      if (/[\u0370-\u03FF\u1F00-\u1FFF]/.test(s)) {
+        return { dir: 'ltr', cls: 'script-greek', smCls: 'script-greek-sm' };
+      }
+      return { dir: 'ltr', cls: 'script-default', smCls: 'script-default-sm' };
     }
 
-    function renderLanguagePill(lang, size = 'sm') {
-      const clean = normalizeText(lang);
-      if (!clean) return '';
-      const cls = getLanguageBadgeCls(clean);
-      const pad = size === 'md' ? 'px-2.5 py-0.5 text-xs' : 'px-2 py-0.5 text-[10px]';
-      return `<span class="inline-flex items-center rounded-full font-semibold ${pad} ${cls}">${escapeHtml(clean)}</span>`;
+    function getLanguageBadgeStyle(lang) {
+      const l = (lang || '').toLowerCase();
+      if (l.includes('french')) return 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300';
+      if (l.includes('sanskrit')) return 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300';
+      if (l.includes('arabic')) return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300';
+      if (l.includes('hebrew')) return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300';
+      if (l.includes('greek')) return 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300';
+      if (l.includes('latin')) return 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300';
+      return 'bg-slate-200/80 text-slate-700 dark:bg-slate-700/60 dark:text-slate-200';
     }
 
-    function refreshLanguageDatalist() {
-      const set = new Set(PRESET_LANGUAGES);
+    function getAllKnownLanguages() {
+      const set = new Set(LANGUAGE_PRESETS);
       if (vault) {
         activeDecks().forEach(d => { if (d.language) set.add(d.language); });
         activeCards().forEach(c => { if (c.language) set.add(c.language); });
       }
-      const dl = document.getElementById('language-presets');
-      if (dl) {
-        dl.innerHTML = Array.from(set).sort().map(l => `<option value="${escapeHtml(l)}"></option>`).join('');
-      }
+      return Array.from(set);
     }
 
     function showToast(message, type = 'info') {
@@ -325,14 +437,14 @@
         error: 'bg-rose-600 text-white'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium animate-fade-up ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium animate-fade ${colors[type] || colors.info}`;
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 2800);
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
     }
 
     /*************************************************************************
@@ -349,10 +461,9 @@
       const FACTOR = 19 / 81;
       const DAY_MS = 86400000;
       const MIN_MS = 60000;
-
       const STATE_LABELS = ['New', 'Learning', 'Review', 'Relearning'];
 
-      function clamp(val, min, max) { return Math.min(Math.max(val, min), max); }
+      const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
 
       function retrievability(elapsedDays, stability) {
         if (!stability || stability <= 0) return 0;
@@ -364,8 +475,8 @@
         return clamp(Math.round(ivl), 1, maxInterval || 36500);
       }
 
-      function initStability(rating) { return Math.max(0.1, W[rating - 1]); }
-      function initDifficulty(rating) { return clamp(W[4] - (rating - 3) * W[5], 1, 10); }
+      const initStability = (rating) => Math.max(0.1, W[rating - 1]);
+      const initDifficulty = (rating) => clamp(W[4] - (rating - 3) * W[5], 1, 10);
 
       function nextDifficulty(d, rating) {
         const nextD = d - W[6] * (rating - 3);
@@ -492,7 +603,7 @@
     })();
 
     /*************************************************************************
-     * 3. INDEXEDDB STORAGE ENGINE (LexiconFSRS) + SAFE MIGRATION
+     * 3. INDEXEDDB STORAGE ENGINE (LexiconFSRS) + LOCALSTORAGE FALLBACK
      *************************************************************************/
     const StorageEngine = (() => {
       const DB_NAME = 'LexiconFSRS';
@@ -532,7 +643,7 @@
           });
           if (data) return data;
         } catch (err) {
-          console.warn('IndexedDB load failed, falling back to localStorage:', err);
+          console.warn('IndexedDB load fallback:', err);
         }
         try {
           const raw = localStorage.getItem(LS_KEY);
@@ -542,9 +653,9 @@
         }
       }
 
-      async function saveVault(vaultObj) {
+      async function saveVault(v) {
         try {
-          localStorage.setItem(LS_KEY, JSON.stringify(vaultObj));
+          localStorage.setItem(LS_KEY, JSON.stringify(v));
         } catch (e) {
           console.warn('localStorage backup warning:', e);
         }
@@ -552,77 +663,20 @@
           const db = await openDB();
           await new Promise((resolve, reject) => {
             const tx = db.transaction(STORE_NAME, 'readwrite');
-            tx.objectStore(STORE_NAME).put(vaultObj, VAULT_KEY);
+            tx.objectStore(STORE_NAME).put(v, VAULT_KEY);
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
           });
         } catch (err) {
-          console.warn('IndexedDB save failed (saved in localStorage):', err);
+          console.warn('IndexedDB save fallback:', err);
         }
       }
 
       return { loadVault, saveVault };
     })();
 
-    /**
-     * Safely migrates existing vaults from prior versions without wiping user data.
-     * Strips any legacy `script` display tags and backfills `language` from deck metadata.
-     */
-    function inferLanguageFromDeckName(name) {
-      const n = (name || '').toLowerCase();
-      for (const preset of PRESET_LANGUAGES) {
-        if (n.includes(preset.toLowerCase())) return preset;
-      }
-      if (n.includes('sanskrit')) return 'Vedic Sanskrit';
-      if (n.includes('greek')) return 'Koine Greek';
-      if (n.includes('latin')) return 'Classical Latin';
-      if (n.includes('arabic')) return 'Quranic Arabic';
-      if (n.includes('hebrew')) return 'Biblical Hebrew';
-      return '';
-    }
-
-    function migrateVault(v) {
-      let changed = false;
-      v.folders = Array.isArray(v.folders) ? v.folders : [];
-      v.decks = Array.isArray(v.decks) ? v.decks : [];
-      v.cards = Array.isArray(v.cards) ? v.cards : [];
-      v.settings = {
-        desiredRetention: 0.90,
-        maxInterval: 36500,
-        theme: 'dark',
-        showTelemetry: true,
-        googleClientId: '',
-        lastSyncAt: null,
-        ...(v.settings || {})
-      };
-
-      const deckLangMap = new Map();
-      for (const d of v.decks) {
-        if (typeof d.language !== 'string') {
-          d.language = inferLanguageFromDeckName(d.name);
-          changed = true;
-        }
-        if ('script' in d) { delete d.script; changed = true; }
-        deckLangMap.set(d.id, d.language);
-      }
-
-      for (const c of v.cards) {
-        if ('script' in c) { delete c.script; changed = true; }
-        if (typeof c.language !== 'string') {
-          c.language = deckLangMap.get(c.deckId) || '';
-          changed = true;
-        }
-      }
-
-      if ((v.version || 1) < 2) {
-        v.version = 2;
-        changed = true;
-      }
-      return { vault: v, changed };
-    }
-
     /*************************************************************************
-     * 4. SAMPLE DATA GENERATOR (SEEDED ONLY ON EMPTY DB)
+     * 4. SAMPLE DATA & SAFE SCHEMA MIGRATION
      *************************************************************************/
     function createEmptyCard(deckId, front, back, language = '', notes = '') {
       const t = nowMs();
@@ -654,7 +708,7 @@
       const fClassical = { id: 'f-classical', name: 'Classical & Ancient', parentId: null, createdAt: t, updatedAt: t, deleted: false };
       const fSemitic = { id: 'f-semitic', name: 'Semitic', parentId: null, createdAt: t, updatedAt: t, deleted: false };
 
-      const dFrench = { id: 'd-french', folderId: fModern.id, name: 'French Essentials', language: 'French', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+      const dFrench = { id: 'd-french', folderId: fModern.id, name: 'French Idioms', language: 'French', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
       const dSanskrit = { id: 'd-sanskrit', folderId: fClassical.id, name: 'Vedic Sanskrit', language: 'Vedic Sanskrit', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
       const dGreek = { id: 'd-greek', folderId: fClassical.id, name: 'Koine Greek', language: 'Koine Greek', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
       const dLatin = { id: 'd-latin', folderId: fClassical.id, name: 'Classical Latin', language: 'Classical Latin', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
@@ -664,24 +718,24 @@
       const cards = [
         // French
         createEmptyCard(dFrench.id, 'avoir la flemme', "to feel lazy, can't be bothered", 'French', "J'ai la flemme de cuisiner ce soir."),
-        createEmptyCard(dFrench.id, 'se creuser la tête', "to rack one's brains", 'French', 'Je me creuse la tête sur ce problème.'),
-        createEmptyCard(dFrench.id, 'd’emblée', 'from the outset, right away', 'French', 'Elle a repéré la faille d’emblée.'),
+        createEmptyCard(dFrench.id, 'faire table rase', 'to wipe the slate clean', 'French', 'Il faut faire table rase des anciennes méthodes.'),
+        createEmptyCard(dFrench.id, 'à contrecœur', 'reluctantly, grudgingly', 'French', 'Il a accepté le compromis à contrecœur.'),
         // Vedic Sanskrit
-        createEmptyCard(dSanskrit.id, 'अग्निः', 'fire; sacrificial fire, Agni', 'Vedic Sanskrit', 'agníḥ (m. nom. sg., i-stem) — RV 1.1.1'),
+        createEmptyCard(dSanskrit.id, 'अग्निः', 'fire; sacrificial fire, Agni', 'Vedic Sanskrit', 'agníḥ (m. nom. sg.) — RV 1.1.1'),
         createEmptyCard(dSanskrit.id, 'ऋतम्', 'cosmic order, truth, sacred law', 'Vedic Sanskrit', 'ṛtám (n. nom. sg.) — from √ṛ'),
         createEmptyCard(dSanskrit.id, 'धर्मः', 'law, duty, upholding order', 'Vedic Sanskrit', 'dhármaḥ (m. nom. sg.) — from √dhṛ'),
         // Koine Greek
-        createEmptyCard(dGreek.id, 'ἀλήθεια', 'truth, reality, unconcealedness', 'Koine Greek', 'alētheia (f., ἀλήθεια, -ας)'),
-        createEmptyCard(dGreek.id, 'λόγος', 'word, reason, account, principle', 'Koine Greek', 'lógos (m., λόγος, -ου)'),
+        createEmptyCard(dGreek.id, 'ἀλήθεια', 'truth, reality, unconcealedness', 'Koine Greek', 'alētheia (f., -ας)'),
+        createEmptyCard(dGreek.id, 'λόγος', 'word, reason, account, principle', 'Koine Greek', 'lógos (m., -ου)'),
         // Classical Latin
         createEmptyCard(dLatin.id, 'ratiō', 'reason, calculation, account', 'Classical Latin', 'ratiō, ratiōnis (f., 3rd decl.)'),
         createEmptyCard(dLatin.id, 'virtūs', 'courage, excellence, moral strength', 'Classical Latin', 'virtūs, virtūtis (f., 3rd decl.)'),
         // Quranic Arabic
-        createEmptyCard(dArabic.id, 'كِتَابٌ', 'book, scripture, decree', 'Quranic Arabic', 'kitābun (root: ك-ت-ب) — pl. كُتُبٌ'),
-        createEmptyCard(dArabic.id, 'عِلْمٌ', 'knowledge, understanding, science', 'Quranic Arabic', 'ʿilmun (root: ع-ل-م)'),
+        createEmptyCard(dArabic.id, 'كِتَابٌ', 'book, scripture, decree', 'Quranic Arabic', 'kitābun (root: ك-ت-ب)'),
+        createEmptyCard(dArabic.id, 'عِلْمٌ', 'knowledge, understanding', 'Quranic Arabic', 'ʿilmun (root: ع-ل-م)'),
         // Biblical Hebrew
         createEmptyCard(dHebrew.id, 'בְּרֵאשִׁית', 'in the beginning', 'Biblical Hebrew', 'bə·rē·šîṯ — Gen 1:1'),
-        createEmptyCard(dHebrew.id, 'שָׁלוֹם', 'peace, wholeness, completeness', 'Biblical Hebrew', 'šā·lôm (m. sg., root ש-ל-ם)')
+        createEmptyCard(dHebrew.id, 'שָׁלוֹם', 'peace, wholeness, completeness', 'Biblical Hebrew', 'šā·lôm (m. sg.)')
       ];
 
       return {
@@ -700,26 +754,62 @@
       };
     }
 
+    /**
+     * Safely migrates older vaults without wiping existing user cards or decks.
+     * Strips any legacy script fields and infers clean language tags.
+     */
+    function migrateVault(v) {
+      let changed = false;
+      if (!v.settings) { v.settings = {}; changed = true; }
+      if (v.settings.desiredRetention == null) { v.settings.desiredRetention = 0.90; changed = true; }
+      if (v.settings.maxInterval == null) { v.settings.maxInterval = 36500; changed = true; }
+      if (!v.settings.theme) { v.settings.theme = 'dark'; changed = true; }
+      if (v.settings.showTelemetry == null) { v.settings.showTelemetry = true; changed = true; }
+
+      const deckLangMap = new Map();
+      (v.decks || []).forEach(d => {
+        if (d.script) { delete d.script; changed = true; }
+        if (typeof d.language !== 'string') {
+          const matched = LANGUAGE_PRESETS.find(p => (d.name || '').toLowerCase().includes(p.toLowerCase()));
+          d.language = matched || '';
+          changed = true;
+        }
+        deckLangMap.set(d.id, d.language);
+      });
+
+      (v.cards || []).forEach(c => {
+        if (c.script) { delete c.script; changed = true; }
+        if (typeof c.language !== 'string') {
+          c.language = deckLangMap.get(c.deckId) || '';
+          changed = true;
+        }
+      });
+
+      if ((v.version || 1) < 2) {
+        v.version = 2;
+        changed = true;
+      }
+      return changed;
+    }
+
     /*************************************************************************
-     * 5. APPLICATION STATE & HELPER QUERIES
+     * 5. APPLICATION STATE & QUERIES
      *************************************************************************/
     let vault = null;
     let currentView = 'decks'; // 'decks' | 'deck-detail' | 'study' | 'import' | 'settings'
     let activeDeckId = null;
     let collapsedFolders = new Set();
+    let deckListLangFilter = 'ALL';
+    let deckDetailLangFilter = 'ALL';
+    let deckSearchQuery = '';
     let persistenceStatus = 'Checking...';
     let driveAccessToken = null;
     let driveTokenClient = null;
 
-    // Deck detail filters
-    let deckSearchQuery = '';
-    let deckLanguageFilter = '';
-
-    // Study session state
     let studySession = {
       title: '',
       queue: [],
-      initialCount: 0,
+      initialTotal: 0,
       currentIndex: 0,
       flipped: false,
       reverseMode: false,
@@ -728,23 +818,21 @@
       sourceId: null
     };
 
-    // Import view state
     let importState = {
       rawText: '',
       fieldDelimiter: '\t',
       customFieldDelimiter: '::',
-      cardSeparator: '\n',
-      customCardSeparator: '---',
-      targetMode: 'existing', // 'existing' | 'new'
+      targetMode: 'existing',
       targetDeckId: '',
       newDeckName: '',
       newDeckFolderId: '',
-      language: ''
+      defaultLanguage: '',
+      customLanguage: ''
     };
 
-    function activeFolders() { return vault.folders.filter(f => !f.deleted); }
-    function activeDecks() { return vault.decks.filter(d => !d.deleted); }
-    function activeCards() { return vault.cards.filter(c => !c.deleted); }
+    const activeFolders = () => vault.folders.filter(f => !f.deleted);
+    const activeDecks = () => vault.decks.filter(d => !d.deleted);
+    const activeCards = () => vault.cards.filter(c => !c.deleted);
 
     function getDeckStats(deckId) {
       const now = nowMs();
@@ -759,8 +847,9 @@
 
     function getDescendantFolderIds(folderId) {
       const ids = [folderId];
-      const children = activeFolders().filter(f => f.parentId === folderId);
-      for (const child of children) ids.push(...getDescendantFolderIds(child.id));
+      for (const child of activeFolders().filter(f => f.parentId === folderId)) {
+        ids.push(...getDescendantFolderIds(child.id));
+      }
       return ids;
     }
 
@@ -776,7 +865,6 @@
     }
 
     async function persistVault() {
-      refreshLanguageDatalist();
       await StorageEngine.saveVault(vault);
     }
 
@@ -810,7 +898,8 @@
         decks: smartMergeArrays(localV.decks || [], remoteV.decks || []),
         cards: smartMergeArrays(localV.cards || [], remoteV.cards || [])
       };
-      return migrateVault(merged).vault;
+      migrateVault(merged);
+      return merged;
     }
 
     async function driveFindVaultFile(token) {
@@ -863,7 +952,7 @@
       const clientId = (vault.settings.googleClientId || '').trim();
       if (!clientId) return showToast('Enter your Google OAuth 2.0 Web Client ID first.', 'error');
       if (!window.google || !google.accounts || !google.accounts.oauth2) {
-        return showToast('Google Identity Services script is unavailable offline.', 'error');
+        return showToast('Google Sign-In unavailable while offline.', 'error');
       }
       driveTokenClient = google.accounts.oauth2.initTokenClient({
         client_id: clientId,
@@ -880,7 +969,7 @@
 
     async function runDriveAction(mode) {
       if (!navigator.onLine) return showToast('You are currently offline.', 'error');
-      if (!driveAccessToken) return showToast('Please connect to Google Drive first.', 'error');
+      if (!driveAccessToken) return showToast('Connect to Google Drive first.', 'error');
       try {
         showToast('Syncing with Google Drive...', 'info');
         const file = await driveFindVaultFile(driveAccessToken);
@@ -893,10 +982,11 @@
         } else if (mode === 'pull') {
           if (!file) return showToast('No vault file found in Google Drive yet.', 'error');
           const remote = await driveDownloadVault(driveAccessToken, file.id);
-          vault = migrateVault({
+          vault = {
             ...remote,
             settings: { ...remote.settings, googleClientId: vault.settings.googleClientId, lastSyncAt: nowMs() }
-          }).vault;
+          };
+          migrateVault(vault);
           await persistVault();
           showToast('Pulled vault from Google Drive.', 'success');
         } else {
@@ -919,7 +1009,7 @@
     }
 
     /*************************************************************************
-     * 7. MODAL SYSTEM (NO alert() OR confirm())
+     * 7. MODAL SYSTEM (WITH LANGUAGE SELECTOR + CUSTOM LANGUAGE)
      *************************************************************************/
     function openModal(html) {
       const root = document.getElementById('modal-root');
@@ -938,14 +1028,49 @@
       if (e.target.id === 'modal-root') closeModal();
     });
 
+    function buildLanguageSelectorHtml(selectId, customInputId, currentLang) {
+      const known = getAllKnownLanguages();
+      const isCustom = currentLang && !known.includes(currentLang);
+      return `
+        <select id="${selectId}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">
+          <option value="" ${!currentLang ? 'selected' : ''}>None / Unspecified</option>
+          ${known.map(l => `<option value="${escapeHtml(l)}" ${currentLang === l ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}
+          <option value="__custom__" ${isCustom ? 'selected' : ''}>+ Custom Language...</option>
+        </select>
+        <input id="${customInputId}" type="text" value="${isCustom ? escapeHtml(currentLang) : ''}" placeholder="Type custom language (e.g., Aramaic)" class="mt-2 w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117] ${isCustom ? '' : 'hidden'}" />
+      `;
+    }
+
+    function bindLanguageSelector(selectId, customInputId) {
+      const sel = document.getElementById(selectId);
+      const inp = document.getElementById(customInputId);
+      if (!sel || !inp) return;
+      sel.onchange = () => {
+        if (sel.value === '__custom__') {
+          inp.classList.remove('hidden');
+          inp.focus();
+        } else {
+          inp.classList.add('hidden');
+        }
+      };
+    }
+
+    function readLanguageSelector(selectId, customInputId) {
+      const sel = document.getElementById(selectId);
+      const inp = document.getElementById(customInputId);
+      if (!sel) return '';
+      if (sel.value === '__custom__') return normalizeText(inp ? inp.value : '');
+      return normalizeText(sel.value);
+    }
+
     function showConfirmModal(title, message, confirmLabel, onConfirm) {
       openModal(`
         <div class="p-6">
-          <h3 class="text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(title)}</h3>
+          <h3 class="text-lg font-bold">${escapeHtml(title)}</h3>
           <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">${escapeHtml(message)}</p>
           <div class="mt-6 flex justify-end gap-2">
-            <button id="m-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cancel</button>
-            <button id="m-confirm" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 text-white hover:bg-rose-700">${escapeHtml(confirmLabel)}</button>
+            <button id="m-cancel" class="touch-target px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-[#232838]">Cancel</button>
+            <button id="m-confirm" class="touch-target px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 text-white">${escapeHtml(confirmLabel)}</button>
           </div>
         </div>
       `);
@@ -962,23 +1087,23 @@
 
       openModal(`
         <div class="p-6">
-          <h3 class="text-lg font-bold">${isEdit ? 'Rename / Move Folder' : 'New Folder'}</h3>
+          <h3 class="text-lg font-bold">${isEdit ? 'Edit Folder' : 'New Folder'}</h3>
           <div class="mt-4 space-y-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Folder Name</label>
-              <input id="m-folder-name" type="text" value="${isEdit ? escapeHtml(folder.name) : ''}" placeholder="e.g., Romance Languages" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <input id="m-folder-name" type="text" value="${isEdit ? escapeHtml(folder.name) : ''}" placeholder="e.g., Romance Languages" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]" />
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Parent Folder</label>
-              <select id="m-folder-parent" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              <select id="m-folder-parent" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">
                 <option value="">None (Top Level)</option>
                 ${folderOptions}
               </select>
             </div>
           </div>
           <div class="mt-6 flex justify-end gap-2">
-            <button id="m-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Cancel</button>
-            <button id="m-save" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 dark:bg-sky-500 text-white">Save</button>
+            <button id="m-cancel" class="touch-target px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-[#232838]">Cancel</button>
+            <button id="m-save" class="touch-target px-4 py-2 rounded-xl text-sm font-medium bg-sky-600 text-white">Save</button>
           </div>
         </div>
       `);
@@ -988,11 +1113,8 @@
         const parentId = document.getElementById('m-folder-parent').value || null;
         if (!name) return showToast('Folder name is required.', 'error');
         const t = nowMs();
-        if (isEdit) {
-          folder.name = name; folder.parentId = parentId; folder.updatedAt = t;
-        } else {
-          vault.folders.push({ id: uid(), name, parentId, createdAt: t, updatedAt: t, deleted: false });
-        }
+        if (isEdit) { folder.name = name; folder.parentId = parentId; folder.updatedAt = t; }
+        else { vault.folders.push({ id: uid(), name, parentId, createdAt: t, updatedAt: t, deleted: false }); }
         await persistVault();
         closeModal();
         render();
@@ -1009,47 +1131,48 @@
 
       openModal(`
         <div class="p-6">
-          <h3 class="text-lg font-bold">${isEdit ? 'Edit / Move Deck' : 'New Deck'}</h3>
+          <h3 class="text-lg font-bold">${isEdit ? 'Edit Deck' : 'New Deck'}</h3>
           <div class="mt-4 space-y-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Deck Name</label>
-              <input id="m-deck-name" type="text" value="${isEdit ? escapeHtml(deck.name) : ''}" placeholder="e.g., French Conversational Idioms" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <input id="m-deck-name" type="text" value="${isEdit ? escapeHtml(deck.name) : ''}" placeholder="e.g., French Vocabulary" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Language (Select Preset or Type Custom)</label>
-              <input id="m-deck-lang" list="language-presets" type="text" value="${isEdit ? escapeHtml(deck.language || '') : ''}" placeholder="e.g., French, Vedic Sanskrit, Japanese..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Language</label>
+              ${buildLanguageSelectorHtml('m-deck-lang', 'm-deck-lang-custom', isEdit ? deck.language : '')}
             </div>
             ${isEdit ? `
-              <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-                <input id="m-deck-cascade-lang" type="checkbox" class="rounded accent-sky-600" />
-                Also update language tag on all existing cards in this deck
+              <label class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                <input id="m-deck-cascade-lang" type="checkbox" class="w-4 h-4 accent-sky-500 rounded" />
+                <span>Update language on all existing cards in this deck</span>
               </label>
             ` : ''}
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Folder</label>
-              <select id="m-deck-folder" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              <select id="m-deck-folder" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">
                 <option value="">Unfiled (Root)</option>
                 ${folderOptions}
               </select>
             </div>
           </div>
           <div class="mt-6 flex justify-end gap-2">
-            <button id="m-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Cancel</button>
-            <button id="m-save" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 dark:bg-sky-500 text-white">Save</button>
+            <button id="m-cancel" class="touch-target px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-[#232838]">Cancel</button>
+            <button id="m-save" class="touch-target px-4 py-2 rounded-xl text-sm font-medium bg-sky-600 text-white">Save</button>
           </div>
         </div>
       `);
+      bindLanguageSelector('m-deck-lang', 'm-deck-lang-custom');
       document.getElementById('m-cancel').onclick = closeModal;
       document.getElementById('m-save').onclick = async () => {
         const name = normalizeText(document.getElementById('m-deck-name').value);
-        const language = normalizeText(document.getElementById('m-deck-lang').value);
         const folderId = document.getElementById('m-deck-folder').value || null;
+        const language = readLanguageSelector('m-deck-lang', 'm-deck-lang-custom');
         if (!name) return showToast('Deck name is required.', 'error');
         const t = nowMs();
         if (isEdit) {
           deck.name = name;
-          deck.language = language;
           deck.folderId = folderId;
+          deck.language = language;
           deck.updatedAt = t;
           const cascade = document.getElementById('m-deck-cascade-lang')?.checked;
           if (cascade) {
@@ -1073,40 +1196,41 @@
     function showCardModal(deckId, card = null) {
       const isEdit = !!card;
       const deck = activeDecks().find(d => d.id === deckId);
-      const defaultLang = isEdit ? (card.language || '') : (deck?.language || '');
+      const initialLang = isEdit ? card.language : (deck ? deck.language : '');
 
       openModal(`
         <div class="p-6">
-          <h3 class="text-lg font-bold">${isEdit ? 'Edit Card' : 'Add New Card'}</h3>
+          <h3 class="text-lg font-bold">${isEdit ? 'Edit Card' : 'Add Card'}</h3>
           <div class="mt-4 space-y-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Front (Term / Phrase)</label>
-              <textarea id="m-card-front" rows="2" placeholder="Enter term in any language..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base focus:outline-none focus:ring-2 focus:ring-sky-500">${isEdit ? escapeHtml(card.front) : ''}</textarea>
+              <textarea id="m-card-front" rows="2" placeholder="Enter term in any language..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">${isEdit ? escapeHtml(card.front) : ''}</textarea>
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Back (Definition / Gloss)</label>
-              <textarea id="m-card-back" rows="2" placeholder="Meaning or translation" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">${isEdit ? escapeHtml(card.back) : ''}</textarea>
+              <textarea id="m-card-back" rows="2" placeholder="Meaning or translation" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">${isEdit ? escapeHtml(card.back) : ''}</textarea>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Language (Preset or Custom)</label>
-              <input id="m-card-lang" list="language-presets" type="text" value="${escapeHtml(defaultLang)}" placeholder="e.g., French, Koine Greek..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Language</label>
+              ${buildLanguageSelectorHtml('m-card-lang', 'm-card-lang-custom', initialLang)}
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Notes / Example / Morphology (Optional)</label>
-              <textarea id="m-card-notes" rows="2" placeholder="Example sentence, root, declension..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">${isEdit ? escapeHtml(card.notes) : ''}</textarea>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Notes / Example (Optional)</label>
+              <textarea id="m-card-notes" rows="2" placeholder="Example sentence, root, grammar note..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">${isEdit ? escapeHtml(card.notes) : ''}</textarea>
             </div>
           </div>
           <div class="mt-6 flex justify-end gap-2">
-            <button id="m-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Cancel</button>
-            <button id="m-save" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 dark:bg-sky-500 text-white">Save Card</button>
+            <button id="m-cancel" class="touch-target px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-[#232838]">Cancel</button>
+            <button id="m-save" class="touch-target px-4 py-2 rounded-xl text-sm font-medium bg-sky-600 text-white">Save Card</button>
           </div>
         </div>
       `);
+      bindLanguageSelector('m-card-lang', 'm-card-lang-custom');
       document.getElementById('m-cancel').onclick = closeModal;
       document.getElementById('m-save').onclick = async () => {
         const front = normalizeText(document.getElementById('m-card-front').value);
         const back = normalizeText(document.getElementById('m-card-back').value);
-        const language = normalizeText(document.getElementById('m-card-lang').value);
+        const language = readLanguageSelector('m-card-lang', 'm-card-lang-custom');
         const notes = normalizeText(document.getElementById('m-card-notes').value);
         if (!front || !back) return showToast('Front and Back fields are required.', 'error');
         const t = nowMs();
@@ -1140,7 +1264,7 @@
       studySession = {
         title: deck.name,
         queue: dueCards,
-        initialCount: dueCards.length,
+        initialTotal: dueCards.length,
         currentIndex: 0,
         flipped: false,
         reverseMode: !!deck.reverseMode,
@@ -1163,9 +1287,9 @@
         .sort((a, b) => a.fsrs.due - b.fsrs.due);
 
       studySession = {
-        title: `${folder.name} (Folder)`,
+        title: folder.name,
         queue: dueCards,
-        initialCount: dueCards.length,
+        initialTotal: dueCards.length,
         currentIndex: 0,
         flipped: false,
         reverseMode: false,
@@ -1197,77 +1321,40 @@
     }
 
     /*************************************************************************
-     * 9. VIEW RENDERERS
+     * 9. VIEW RENDERERS (OPTIMIZED FOR 402px iPHONE 17 & DESKTOP)
      *************************************************************************/
     function renderDecksView() {
       const allDue = activeCards().filter(c => c.fsrs.state === 0 || c.fsrs.due <= nowMs()).length;
       const allTotal = activeCards().length;
 
-      function renderFolderNode(folder, depth = 0) {
-        const stats = getFolderStats(folder.id);
-        const isCollapsed = collapsedFolders.has(folder.id);
-        const childFolders = activeFolders().filter(f => f.parentId === folder.id);
-        const childDecks = activeDecks().filter(d => d.folderId === folder.id);
-
-        return `
-          <div class="mb-3 ${depth > 0 ? 'ml-4 pl-3 border-l-2 border-slate-200 dark:border-slate-800' : ''}">
-            <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-xs">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <button data-toggle-folder="${folder.id}" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
-                  <svg class="w-4 h-4 text-slate-400 transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                  <svg class="w-5 h-5 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
-                  <span class="font-semibold text-sm md:text-base truncate">${escapeHtml(folder.name)}</span>
-                </button>
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${stats.due > 0 ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">${stats.due} due</span>
-                  <span class="hidden sm:inline text-xs text-slate-400">${stats.newCount} new · ${stats.total} total</span>
-                  ${stats.due > 0 ? `<button data-study-folder="${folder.id}" class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-sky-500 text-white text-xs font-medium hover:opacity-90">Study</button>` : ''}
-                  <button data-edit-folder="${folder.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800" title="Edit Folder">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                  </button>
-                  <button data-delete-folder="${folder.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40" title="Delete Folder">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                  </button>
-                </div>
-              </div>
-
-              ${!isCollapsed ? `
-                <div class="mt-3 space-y-2">
-                  ${childDecks.map(d => renderDeckRow(d)).join('')}
-                  ${childFolders.map(cf => renderFolderNode(cf, depth + 1)).join('')}
-                  ${childDecks.length === 0 && childFolders.length === 0 ? `<p class="text-xs text-slate-400 pl-7 py-1 italic">Empty folder</p>` : ''}
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }
+      const usedLangs = Array.from(new Set(activeDecks().map(d => d.language).filter(Boolean))).sort();
+      const matchesLang = (deck) => deckListLangFilter === 'ALL' || deck.language === deckListLangFilter;
 
       function renderDeckRow(deck) {
         const s = getDeckStats(deck.id);
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 pl-3 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-            <button data-open-deck="${deck.id}" class="flex-1 text-left min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-medium text-sm text-slate-900 dark:text-slate-100 truncate">${escapeHtml(deck.name)}</span>
-                ${renderLanguagePill(deck.language, 'sm')}
+          <div class="flex items-center justify-between gap-2 p-2.5 pl-3 rounded-xl bg-slate-50 dark:bg-[#0f1117] border border-slate-200/70 dark:border-[#1f2433] min-w-0">
+            <button data-open-deck="${deck.id}" class="flex-1 text-left min-w-0 py-0.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">${escapeHtml(deck.name)}</span>
+                ${deck.language ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold shrink-0 ${getLanguageBadgeStyle(deck.language)}">${escapeHtml(deck.language)}</span>` : ''}
               </div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2">
-                <span class="${s.due > 0 ? 'text-sky-600 dark:text-sky-400 font-semibold' : ''}">${s.due} Due</span>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
+                <span class="${s.due > 0 ? 'text-sky-600 dark:text-sky-400 font-semibold' : ''}">${s.due} due</span>
                 <span>·</span>
-                <span>${s.newCount} New</span>
+                <span>${s.newCount} new</span>
                 <span>·</span>
-                <span>${s.total} Total</span>
+                <span>${s.total} total</span>
               </div>
             </button>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button data-study-deck="${deck.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${s.due > 0 ? 'bg-sky-600 text-white hover:bg-sky-700' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-study-deck="${deck.id}" class="touch-target px-3 rounded-xl text-xs font-semibold ${s.due > 0 ? 'bg-sky-600 text-white active:bg-sky-700' : 'bg-slate-200 dark:bg-[#232838] text-slate-600 dark:text-slate-300'}">
                 Study
               </button>
-              <button data-edit-deck="${deck.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200" title="Edit / Move Deck">
+              <button data-edit-deck="${deck.id}" class="touch-target flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200" aria-label="Edit Deck">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
               </button>
-              <button data-delete-deck="${deck.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Delete Deck">
+              <button data-delete-deck="${deck.id}" class="touch-target flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-500" aria-label="Delete Deck">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
               </button>
             </div>
@@ -1275,30 +1362,80 @@
         `;
       }
 
-      const rootFolders = activeFolders().filter(f => !f.parentId);
-      const unfiledDecks = activeDecks().filter(d => !d.folderId);
+      function renderFolderNode(folder, depth = 0) {
+        const stats = getFolderStats(folder.id);
+        const isCollapsed = collapsedFolders.has(folder.id);
+        const childFolders = activeFolders().filter(f => f.parentId === folder.id);
+        const childDecks = activeDecks().filter(d => d.folderId === folder.id && matchesLang(d));
 
-      return `
-        <div class="animate-fade-up">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-            <div>
-              <h2 class="text-2xl font-bold tracking-tight">Decks &amp; Folders</h2>
-              <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">${allDue} cards due across ${allTotal} total cards</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="btn-new-folder" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800">+ Folder</button>
-              <button id="btn-new-deck" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-sky-500 text-white hover:opacity-90">+ Deck</button>
+        if (deckListLangFilter !== 'ALL' && childDecks.length === 0 && childFolders.length === 0) return '';
+
+        return `
+          <div class="mb-3 ${depth > 0 ? 'ml-3 pl-2.5 border-l-2 border-slate-200 dark:border-[#232838]' : ''}">
+            <div class="bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] rounded-2xl p-3">
+              <div class="flex items-center justify-between gap-2">
+                <button data-toggle-folder="${folder.id}" class="touch-target flex items-center gap-2 text-left flex-1 min-w-0">
+                  <svg class="w-4 h-4 text-slate-400 shrink-0 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                  <svg class="w-5 h-5 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+                  <span class="font-semibold text-sm truncate">${escapeHtml(folder.name)}</span>
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stats.due > 0 ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300' : 'bg-slate-100 text-slate-500 dark:bg-[#232838] dark:text-slate-400'}">${stats.due}</span>
+                  ${stats.due > 0 ? `<button data-study-folder="${folder.id}" class="touch-target px-2.5 rounded-xl bg-slate-900 dark:bg-sky-600 text-white text-xs font-semibold">Study</button>` : ''}
+                  <button data-edit-folder="${folder.id}" class="touch-target flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-200" aria-label="Edit Folder">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                  </button>
+                  <button data-delete-folder="${folder.id}" class="touch-target flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-500" aria-label="Delete Folder">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              ${!isCollapsed ? `
+                <div class="mt-2.5 space-y-2">
+                  ${childDecks.map(d => renderDeckRow(d)).join('')}
+                  ${childFolders.map(cf => renderFolderNode(cf, depth + 1)).join('')}
+                  ${childDecks.length === 0 && childFolders.length === 0 ? `<p class="text-xs text-slate-400 pl-6 py-1 italic">No matching decks</p>` : ''}
+                </div>
+              ` : ''}
             </div>
           </div>
+        `;
+      }
+
+      const rootFolders = activeFolders().filter(f => !f.parentId);
+      const unfiledDecks = activeDecks().filter(d => !d.folderId && matchesLang(d));
+
+      return `
+        <div class="animate-fade pb-4">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="min-w-0">
+              <h2 class="text-xl md:text-2xl font-bold tracking-tight">Decks</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${allDue} due · ${allTotal} total cards</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btn-new-folder" class="touch-target px-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[#262b3d] bg-white dark:bg-[#161922]">+ Folder</button>
+              <button id="btn-new-deck" class="touch-target px-3.5 rounded-xl text-xs font-semibold bg-sky-600 text-white">+ Deck</button>
+            </div>
+          </div>
+
+          ${usedLangs.length > 0 ? `
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-3 mb-2 no-scrollbar">
+              <button data-lang-filter="ALL" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${deckListLangFilter === 'ALL' ? 'bg-sky-600 text-white' : 'bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#262b3d] text-slate-600 dark:text-slate-300'}">All Languages</button>
+              ${usedLangs.map(l => `
+                <button data-lang-filter="${escapeHtml(l)}" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${deckListLangFilter === l ? 'bg-sky-600 text-white' : 'bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#262b3d] text-slate-600 dark:text-slate-300'}">${escapeHtml(l)}</button>
+              `).join('')}
+            </div>
+          ` : ''}
 
           <div>
             ${rootFolders.map(f => renderFolderNode(f, 0)).join('')}
           </div>
 
           ${unfiledDecks.length > 0 ? `
-            <div class="mt-5">
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 px-1">Unfiled Decks</h3>
-              <div class="space-y-2 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3">
+            <div class="mt-4">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 px-1">Unfiled Decks</h3>
+              <div class="space-y-2 bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] rounded-2xl p-3">
                 ${unfiledDecks.map(d => renderDeckRow(d)).join('')}
               </div>
             </div>
@@ -1311,73 +1448,73 @@
       const deck = activeDecks().find(d => d.id === activeDeckId);
       if (!deck) { currentView = 'decks'; return renderDecksView(); }
       const stats = getDeckStats(deck.id);
-      const allDeckCards = activeCards().filter(c => c.deckId === deck.id);
-      const deckLanguages = Array.from(new Set(allDeckCards.map(c => c.language).filter(Boolean))).sort();
-
       const q = deckSearchQuery.toLowerCase();
-      const cards = allDeckCards.filter(c => {
-        const matchText = !q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q) || (c.notes || '').toLowerCase().includes(q) || (c.language || '').toLowerCase().includes(q);
-        const matchLang = !deckLanguageFilter || c.language === deckLanguageFilter;
-        return matchText && matchLang;
+      const deckCards = activeCards().filter(c => c.deckId === deck.id);
+      const cardLangs = Array.from(new Set(deckCards.map(c => c.language).filter(Boolean))).sort();
+
+      const filteredCards = deckCards.filter(c => {
+        const langOk = deckDetailLangFilter === 'ALL' || c.language === deckDetailLangFilter;
+        const textOk = !q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q) || (c.notes || '').toLowerCase().includes(q) || (c.language || '').toLowerCase().includes(q);
+        return langOk && textOk;
       });
 
       return `
-        <div class="animate-fade-up">
-          <button id="btn-back-decks" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white mb-4">
+        <div class="animate-fade pb-4">
+          <button id="btn-back-decks" class="touch-target inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white mb-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Back to Decks
           </button>
 
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 mb-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div class="flex items-center gap-2.5 flex-wrap">
-                  <h2 class="text-xl font-bold">${escapeHtml(deck.name)}</h2>
-                  ${renderLanguagePill(deck.language, 'md')}
+          <div class="bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] rounded-2xl p-4 mb-4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="text-lg font-bold truncate">${escapeHtml(deck.name)}</h2>
+                  ${deck.language ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${getLanguageBadgeStyle(deck.language)}">${escapeHtml(deck.language)}</span>` : ''}
                 </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${stats.due} due · ${stats.newCount} new · ${stats.total} total</p>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium cursor-pointer">
-                  <input id="toggle-reverse-mode" type="checkbox" ${deck.reverseMode ? 'checked' : ''} class="rounded text-sky-600 focus:ring-sky-500" />
-                  Reverse (Back → Front)
-                </label>
-                <button id="btn-add-card" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">+ Card</button>
-                <button id="btn-study-this-deck" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700">Study Now</button>
-              </div>
+              <button id="btn-study-this-deck" class="touch-target px-4 rounded-xl text-xs font-semibold bg-sky-600 text-white shrink-0">Study</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-[#1f2433]">
+              <label class="touch-target inline-flex items-center gap-2 px-3 rounded-xl bg-slate-100 dark:bg-[#0f1117] text-xs font-medium cursor-pointer">
+                <input id="toggle-reverse-mode" type="checkbox" ${deck.reverseMode ? 'checked' : ''} class="w-4 h-4 accent-sky-500 rounded" />
+                Reverse
+              </label>
+              <button id="btn-add-card" class="touch-target px-3.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[#262b3d]">+ Add Card</button>
             </div>
           </div>
 
-          <div class="flex flex-col sm:flex-row gap-2.5 mb-4">
-            <input id="deck-search-input" type="search" value="${escapeHtml(deckSearchQuery)}" placeholder="Search cards in this deck..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
-            ${deckLanguages.length > 0 ? `
-              <select id="deck-lang-filter" class="sm:w-48 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm">
-                <option value="">All Languages</option>
-                ${deckLanguages.map(l => `<option value="${escapeHtml(l)}" ${deckLanguageFilter === l ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}
+          <div class="flex flex-col sm:flex-row gap-2 mb-4">
+            <input id="deck-search-input" type="search" value="${escapeHtml(deckSearchQuery)}" placeholder="Search cards..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-white dark:bg-[#161922]" />
+            ${cardLangs.length > 1 ? `
+              <select id="deck-detail-lang-filter" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-white dark:bg-[#161922]">
+                <option value="ALL" ${deckDetailLangFilter === 'ALL' ? 'selected' : ''}>All Languages</option>
+                ${cardLangs.map(l => `<option value="${escapeHtml(l)}" ${deckDetailLangFilter === l ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}
               </select>
             ` : ''}
           </div>
 
           <div class="space-y-2.5">
-            ${cards.length === 0 ? `<div class="text-center py-12 text-sm text-slate-400">No cards found. Add a card or import via TSV.</div>` : cards.map(c => {
-              const tFront = getTypography(c.front);
-              const tBack = getTypography(c.back);
+            ${filteredCards.length === 0 ? `<div class="text-center py-12 text-sm text-slate-400">No cards found.</div>` : filteredCards.map(c => {
+              const layFront = getScriptLayout(c.front);
+              const layBack = getScriptLayout(c.back);
               return `
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 flex items-start justify-between gap-3">
+                <div class="bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] rounded-2xl p-3.5 flex items-start justify-between gap-2 min-w-0">
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-2 mb-1 flex-wrap">
-                      ${renderLanguagePill(c.language, 'sm')}
+                      ${c.language ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${getLanguageBadgeStyle(c.language)}">${escapeHtml(c.language)}</span>` : ''}
                       <span class="text-[11px] text-slate-400">${FSRS.STATE_LABELS[c.fsrs.state]} · S:${c.fsrs.stability.toFixed(1)}d</span>
                     </div>
-                    <div dir="${tFront.dir}" class="${tFront.smCls} font-semibold text-slate-900 dark:text-white">${escapeHtml(c.front)}</div>
-                    <div dir="${tBack.dir}" class="text-sm text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(c.back)}</div>
-                    ${c.notes ? `<div class="text-xs text-slate-400 mt-1.5 italic">${escapeHtml(c.notes)}</div>` : ''}
+                    <div dir="${layFront.dir}" class="${layFront.smCls} font-semibold text-slate-900 dark:text-white break-words">${escapeHtml(c.front)}</div>
+                    <div dir="${layBack.dir}" class="text-sm text-slate-600 dark:text-slate-300 mt-1 break-words">${escapeHtml(c.back)}</div>
+                    ${c.notes ? `<div class="text-xs text-slate-400 mt-1.5 italic break-words">${escapeHtml(c.notes)}</div>` : ''}
                   </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button data-edit-card="${c.id}" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800" title="Edit Card">
+                  <div class="flex items-center shrink-0">
+                    <button data-edit-card="${c.id}" class="touch-target flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-200" aria-label="Edit Card">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                     </button>
-                    <button data-delete-card="${c.id}" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40" title="Delete Card">
+                    <button data-delete-card="${c.id}" class="touch-target flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-500" aria-label="Delete Card">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                     </button>
                   </div>
@@ -1393,22 +1530,19 @@
       if (!studySession.sourceId) {
         const decks = activeDecks();
         return `
-          <div class="animate-fade-up max-w-xl mx-auto text-center py-12">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-4">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-            </div>
-            <h2 class="text-xl font-bold">Choose a Deck to Study</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-6">Pick any deck below or launch a folder session from Decks &amp; Folders.</p>
-            <div class="grid gap-2 text-left">
+          <div class="animate-fade max-w-xl mx-auto py-4">
+            <h2 class="text-xl font-bold mb-1">Study</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Select a deck to begin an FSRS session.</p>
+            <div class="grid gap-2">
               ${decks.map(d => {
                 const s = getDeckStats(d.id);
                 return `
-                  <button data-study-deck="${d.id}" class="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 transition-colors">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span class="font-semibold text-sm truncate">${escapeHtml(d.name)}</span>
-                      ${renderLanguagePill(d.language, 'sm')}
+                  <button data-study-deck="${d.id}" class="touch-target flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] text-left">
+                    <div class="min-w-0 pr-2">
+                      <div class="font-semibold text-sm truncate">${escapeHtml(d.name)}</div>
+                      ${d.language ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-semibold ${getLanguageBadgeStyle(d.language)}">${escapeHtml(d.language)}</span>` : ''}
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 ${s.due > 0 ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}">${s.due} due</span>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${s.due > 0 ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300' : 'bg-slate-100 text-slate-400 dark:bg-[#232838]'}">${s.due} due</span>
                   </button>
                 `;
               }).join('')}
@@ -1420,109 +1554,108 @@
       const card = studySession.queue[studySession.currentIndex];
       if (!card) {
         return `
-          <div class="animate-fade-up max-w-md mx-auto text-center py-16">
-            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+          <div class="animate-fade max-w-md mx-auto text-center py-14">
+            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
               <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             </div>
-            <h2 class="text-2xl font-bold">Session Complete!</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">You reviewed <strong>${studySession.reviewedCount}</strong> cards in <strong>${escapeHtml(studySession.title)}</strong>. All due items are scheduled with FSRS.</p>
-            <button id="btn-finish-study" class="mt-6 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-500 text-white text-sm font-semibold">Back to Decks</button>
+            <h2 class="text-2xl font-bold">Session Complete</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Reviewed <strong>${studySession.reviewedCount}</strong> cards in <strong>${escapeHtml(studySession.title)}</strong>.</p>
+            <button id="btn-finish-study" class="touch-target mt-6 px-6 py-3 rounded-xl bg-sky-600 text-white text-sm font-semibold">Back to Decks</button>
           </div>
         `;
       }
 
       const promptText = studySession.reverseMode ? card.back : card.front;
       const answerText = studySession.reverseMode ? card.front : card.back;
-      const promptTypo = getTypography(promptText);
-      const answerTypo = getTypography(answerText);
+      const promptLay = getScriptLayout(promptText);
+      const answerLay = getScriptLayout(answerText);
       const now = nowMs();
       const previews = FSRS.previewAll(card.fsrs, now, vault.settings);
       const rPct = FSRS.currentRetrievabilityPct(card.fsrs, now);
       const remaining = studySession.queue.length - studySession.currentIndex;
-      const progressPct = studySession.queue.length > 0
-        ? Math.min(100, Math.round((studySession.currentIndex / studySession.queue.length) * 100))
-        : 100;
+      const progressPct = studySession.queue.length > 0 ? Math.min(100, Math.round((studySession.currentIndex / studySession.queue.length) * 100)) : 0;
 
       return `
-        <div class="animate-fade-up max-w-2xl mx-auto">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div class="min-w-0">
-              <h2 class="font-bold text-base truncate">${escapeHtml(studySession.title)}</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${remaining} remaining · ${studySession.reviewedCount} reviewed</p>
+        <div class="animate-fade max-w-2xl mx-auto flex flex-col min-h-full justify-between gap-3">
+          <!-- Top Progress & Controls -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="min-w-0">
+                <h2 class="font-bold text-sm truncate">${escapeHtml(studySession.title)}</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${remaining} left · ${studySession.reviewedCount} done</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btn-study-reverse" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#262b3d] ${studySession.reverseMode ? 'bg-sky-600 text-white border-sky-600' : 'text-slate-500 dark:text-slate-300'}">
+                  Reverse
+                </button>
+                <button id="btn-toggle-telemetry" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#262b3d] ${vault.settings.showTelemetry ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900' : 'text-slate-500 dark:text-slate-300'}">
+                  FSRS
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="btn-study-reverse" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 ${studySession.reverseMode ? 'bg-sky-600 text-white border-sky-600' : 'text-slate-500'}" title="Toggle Front/Back">
-                Reverse
-              </button>
-              <button id="btn-toggle-telemetry" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 ${vault.settings.showTelemetry ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-500'}">
-                FSRS Stats
-              </button>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-[#1f2433] overflow-hidden mb-2.5">
+              <div class="h-full bg-sky-500 rounded-full" style="width: ${progressPct}%"></div>
             </div>
+
+            ${vault.settings.showTelemetry ? `
+              <div class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>${FSRS.STATE_LABELS[card.fsrs.state]}</span>
+                <span>D: <strong class="text-slate-900 dark:text-white">${card.fsrs.difficulty ? card.fsrs.difficulty.toFixed(1) : '—'}</strong></span>
+                <span>S: <strong class="text-slate-900 dark:text-white">${card.fsrs.stability ? card.fsrs.stability.toFixed(1) + 'd' : '—'}</strong></span>
+                <span>R: <strong class="text-slate-900 dark:text-white">${rPct}%</strong></span>
+              </div>
+            ` : ''}
           </div>
 
-          <!-- Progress Bar -->
-          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
-            <div class="h-full bg-sky-500 transition-all duration-300" style="width: ${progressPct}%"></div>
-          </div>
-
-          ${vault.settings.showTelemetry ? `
-            <div class="mb-4 px-3.5 py-2 rounded-xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
-              <span>State: <strong class="text-slate-900 dark:text-white">${FSRS.STATE_LABELS[card.fsrs.state]}</strong></span>
-              <span>D: <strong class="text-slate-900 dark:text-white">${card.fsrs.difficulty ? card.fsrs.difficulty.toFixed(2) : '—'}</strong></span>
-              <span>S: <strong class="text-slate-900 dark:text-white">${card.fsrs.stability ? card.fsrs.stability.toFixed(2) + 'd' : '—'}</strong></span>
-              <span>R: <strong class="text-slate-900 dark:text-white">${rPct}%</strong></span>
-              <span>Lapses: <strong class="text-slate-900 dark:text-white">${card.fsrs.lapses}</strong></span>
-            </div>
-          ` : ''}
-
-          <!-- Flashcard Surface -->
-          <div id="study-card-surface" class="cursor-pointer select-none min-h-[280px] sm:min-h-[320px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm flex flex-col items-center justify-center text-center transition-all hover:border-sky-300 dark:hover:border-sky-700">
-            ${card.language ? `<div class="mb-4">${renderLanguagePill(card.language, 'md')}</div>` : ''}
-            <div dir="${promptTypo.dir}" class="${promptTypo.cls} font-semibold text-slate-900 dark:text-white w-full break-words">
+          <!-- Centered Flashcard Surface -->
+          <div id="study-card-surface" class="flex-1 cursor-pointer select-none min-h-[240px] bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] rounded-3xl p-5 sm:p-8 flex flex-col items-center justify-center text-center">
+            ${card.language ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold mb-4 ${getLanguageBadgeStyle(card.language)}">${escapeHtml(card.language)}</span>` : ''}
+            <div dir="${promptLay.dir}" class="${promptLay.cls} font-semibold text-slate-900 dark:text-white w-full break-words">
               ${escapeHtml(promptText)}
             </div>
 
             ${studySession.flipped ? `
-              <div class="w-full border-t border-slate-200 dark:border-slate-800 my-6"></div>
-              <div dir="${answerTypo.dir}" class="${answerTypo.cls} text-slate-800 dark:text-slate-100 w-full break-words">
+              <div class="w-full border-t border-slate-200 dark:border-[#262b3d] my-5"></div>
+              <div dir="${answerLay.dir}" class="${answerLay.cls} text-slate-800 dark:text-slate-100 w-full break-words">
                 ${escapeHtml(answerText)}
               </div>
               ${card.notes ? `
-                <div class="mt-4 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-lg">
+                <div class="mt-4 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#0f1117] text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-lg break-words">
                   ${escapeHtml(card.notes)}
                 </div>
               ` : ''}
             ` : `
-              <p class="mt-10 text-xs font-medium text-slate-400">Tap card or press Space to reveal answer</p>
+              <p class="mt-8 text-xs font-medium text-slate-400">Tap card to reveal answer</p>
             `}
           </div>
 
-          <!-- Action Controls -->
-          <div class="mt-5">
+          <!-- Thumb-Reachable Rating Bar -->
+          <div class="pt-1 pb-1 shrink-0">
             ${!studySession.flipped ? `
-              <button id="btn-show-answer" class="w-full py-3.5 rounded-2xl bg-slate-900 dark:bg-sky-500 text-white font-semibold text-sm shadow-sm hover:opacity-95 active:scale-[0.99] transition-all">
-                Show Answer (Space)
+              <button id="btn-show-answer" class="touch-target w-full py-3.5 rounded-2xl bg-sky-600 text-white font-semibold text-sm active:bg-sky-700">
+                Show Answer
               </button>
             ` : `
-              <div class="grid grid-cols-4 gap-2 sm:gap-3">
-                <button data-rate="1" class="py-3 px-2 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors">
-                  <div class="text-xs sm:text-sm font-bold">Again</div>
+              <div class="grid grid-cols-4 gap-2">
+                <button data-rate="1" class="touch-target py-2.5 px-1 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300">
+                  <div class="text-xs font-bold">Again</div>
                   <div class="text-[11px] opacity-80 mt-0.5">${previews[1].intervalLabel}</div>
                 </button>
-                <button data-rate="2" class="py-3 px-2 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors">
-                  <div class="text-xs sm:text-sm font-bold">Hard</div>
+                <button data-rate="2" class="touch-target py-2.5 px-1 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-700 dark:text-amber-300">
+                  <div class="text-xs font-bold">Hard</div>
                   <div class="text-[11px] opacity-80 mt-0.5">${previews[2].intervalLabel}</div>
                 </button>
-                <button data-rate="3" class="py-3 px-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors">
-                  <div class="text-xs sm:text-sm font-bold">Good</div>
+                <button data-rate="3" class="touch-target py-2.5 px-1 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
+                  <div class="text-xs font-bold">Good</div>
                   <div class="text-[11px] opacity-80 mt-0.5">${previews[3].intervalLabel}</div>
                 </button>
-                <button data-rate="4" class="py-3 px-2 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-900 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition-colors">
-                  <div class="text-xs sm:text-sm font-bold">Easy</div>
+                <button data-rate="4" class="touch-target py-2.5 px-1 rounded-2xl bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-300">
+                  <div class="text-xs font-bold">Easy</div>
                   <div class="text-[11px] opacity-80 mt-0.5">${previews[4].intervalLabel}</div>
                 </button>
               </div>
-              <p class="hidden sm:block text-center text-[11px] text-slate-400 mt-2.5">Keyboard shortcuts: 1 (Again) · 2 (Hard) · 3 (Good) · 4 (Easy)</p>
             `}
           </div>
         </div>
@@ -1532,21 +1665,24 @@
     function parseImportText() {
       const raw = importState.rawText || '';
       if (!raw.trim()) return [];
-      const sep = importState.cardSeparator === 'custom' ? (importState.customCardSeparator || '\n') : importState.cardSeparator;
       const delim = importState.fieldDelimiter === 'custom' ? (importState.customFieldDelimiter || '\t') : importState.fieldDelimiter;
+      const fallbackLang = importState.defaultLanguage === '__custom__'
+        ? normalizeText(importState.customLanguage)
+        : normalizeText(importState.defaultLanguage);
 
-      const records = raw.split(sep).map(r => r.trim()).filter(Boolean);
+      const records = raw.split(/\r?\n/).map(r => r.trim()).filter(Boolean);
       const parsed = [];
       for (const rec of records) {
         const parts = rec.split(delim);
         if (parts.length >= 2) {
           const front = normalizeText(parts[0]);
           const back = normalizeText(parts[1]);
-          const colLang = parts.length >= 3 ? normalizeText(parts[2]) : '';
-          const notes = parts.length >= 4 ? normalizeText(parts.slice(3).join(' ')) : '';
-          const language = colLang || normalizeText(importState.language);
+          const third = parts.length >= 3 ? normalizeText(parts[2]) : '';
+          const fourth = parts.length >= 4 ? normalizeText(parts.slice(3).join(' ')) : '';
+          // Optional 3rd column Language parsing: Front<TAB>Back<TAB>Language
+          const language = third || fallbackLang;
           if (front && back) {
-            parsed.push({ front, back, language, notes });
+            parsed.push({ front, back, language, notes: fourth });
           }
         }
       }
@@ -1558,69 +1694,67 @@
       const folders = activeFolders();
       if (!importState.targetDeckId && decks.length > 0) {
         importState.targetDeckId = decks[0].id;
-        if (!importState.language) importState.language = decks[0].language || '';
+        if (!importState.defaultLanguage) importState.defaultLanguage = decks[0].language || '';
       }
       const parsed = parseImportText();
+      const knownLangs = getAllKnownLanguages();
 
       return `
-        <div class="animate-fade-up space-y-6">
+        <div class="animate-fade space-y-5 pb-4">
           <div>
-            <h2 class="text-2xl font-bold tracking-tight">Import &amp; Export</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Quizlet-compatible tab-delimited (TSV) importer with Language tagging and automatic Unicode NFC &amp; RTL rendering.</p>
+            <h2 class="text-xl md:text-2xl font-bold tracking-tight">Import &amp; Export</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Quizlet-compatible TSV importer (Front &lt;TAB&gt; Back &lt;TAB&gt; optional Language).</p>
           </div>
 
-          <!-- Import Card -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-bold text-base">Import Cards (Tab-Delimited / Quizlet)</h3>
-              <label class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700">
+          <div class="bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] rounded-2xl p-4 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-sm">Import Cards</h3>
+              <label class="touch-target inline-flex items-center px-3 rounded-xl bg-slate-100 dark:bg-[#232838] text-xs font-semibold cursor-pointer">
                 Upload .tsv / .txt
                 <input id="import-file-input" type="file" accept=".tsv,.txt,.csv" class="hidden" />
               </label>
             </div>
 
-            <textarea id="import-textarea" rows="6" placeholder="Paste Quizlet export (Front[TAB]Back or Front[TAB]Back[TAB]Language):&#10;avoir la flemme&#9;to feel lazy&#9;French&#10;كِتَابٌ&#9;book&#9;Quranic Arabic&#10;अग्निः&#9;fire&#9;Vedic Sanskrit" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">${escapeHtml(importState.rawText)}</textarea>
+            <textarea id="import-textarea" rows="5" placeholder="avoir la flemme&#9;to feel lazy&#9;French&#10;अग्निः&#9;fire&#9;Vedic Sanskrit" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117] font-mono">${escapeHtml(importState.rawText)}</textarea>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Between Term &amp; Definition</label>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Delimiter</label>
                 <div class="flex gap-2">
-                  <select id="import-field-delim" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
-                    <option value="	" ${importState.fieldDelimiter === '\t' ? 'selected' : ''}>Tab (Quizlet default)</option>
+                  <select id="import-field-delim" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">
+                    <option value="	" ${importState.fieldDelimiter === '\t' ? 'selected' : ''}>Tab (Quizlet)</option>
                     <option value="," ${importState.fieldDelimiter === ',' ? 'selected' : ''}>Comma (,)</option>
                     <option value=";" ${importState.fieldDelimiter === ';' ? 'selected' : ''}>Semicolon (;)</option>
                     <option value="|" ${importState.fieldDelimiter === '|' ? 'selected' : ''}>Pipe (|)</option>
                     <option value="custom" ${importState.fieldDelimiter === 'custom' ? 'selected' : ''}>Custom</option>
                   </select>
-                  ${importState.fieldDelimiter === 'custom' ? `<input id="import-custom-delim" type="text" value="${escapeHtml(importState.customFieldDelimiter)}" class="w-20 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />` : ''}
+                  ${importState.fieldDelimiter === 'custom' ? `<input id="import-custom-delim" type="text" value="${escapeHtml(importState.customFieldDelimiter)}" class="w-20 px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]" />` : ''}
                 </div>
               </div>
+
               <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Between Cards</label>
-                <div class="flex gap-2">
-                  <select id="import-card-sep" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
-                    <option value="\n" ${importState.cardSeparator === '\n' ? 'selected' : ''}>Newline (Quizlet default)</option>
-                    <option value="\n\n" ${importState.cardSeparator === '\n\n' ? 'selected' : ''}>Double Newline</option>
-                    <option value="custom" ${importState.cardSeparator === 'custom' ? 'selected' : ''}>Custom</option>
-                  </select>
-                  ${importState.cardSeparator === 'custom' ? `<input id="import-custom-sep" type="text" value="${escapeHtml(importState.customCardSeparator)}" class="w-20 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />` : ''}
-                </div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Default Language</label>
+                <select id="import-default-lang" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">
+                  <option value="" ${!importState.defaultLanguage ? 'selected' : ''}>None</option>
+                  ${knownLangs.map(l => `<option value="${escapeHtml(l)}" ${importState.defaultLanguage === l ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}
+                  <option value="__custom__" ${importState.defaultLanguage === '__custom__' ? 'selected' : ''}>+ Custom Language...</option>
+                </select>
+                ${importState.defaultLanguage === '__custom__' ? `<input id="import-custom-lang" type="text" value="${escapeHtml(importState.customLanguage)}" placeholder="Type language" class="mt-2 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]" />` : ''}
               </div>
             </div>
 
-            <!-- Destination & Language -->
-            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-[#1f2433]">
               <div>
                 <label class="block text-xs font-semibold text-slate-500 mb-1">Destination</label>
-                <select id="import-target-mode" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                <select id="import-target-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">
                   <option value="existing" ${importState.targetMode === 'existing' ? 'selected' : ''}>Add to Existing Deck</option>
                   <option value="new" ${importState.targetMode === 'new' ? 'selected' : ''}>Create New Deck</option>
                 </select>
               </div>
               ${importState.targetMode === 'existing' ? `
                 <div>
-                  <label class="block text-xs font-semibold text-slate-500 mb-1">Select Deck</label>
-                  <select id="import-target-deck" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                  <label class="block text-xs font-semibold text-slate-500 mb-1">Deck</label>
+                  <select id="import-target-deck" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">
                     ${decks.map(d => `<option value="${d.id}" ${importState.targetDeckId === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
                   </select>
                 </div>
@@ -1628,50 +1762,44 @@
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">New Deck Name</label>
-                    <input id="import-new-deck-name" type="text" value="${escapeHtml(importState.newDeckName)}" placeholder="Deck name" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                    <input id="import-new-deck-name" type="text" value="${escapeHtml(importState.newDeckName)}" placeholder="Deck name" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]" />
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Folder</label>
-                    <select id="import-new-deck-folder" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                    <select id="import-new-deck-folder" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">
                       <option value="">Unfiled</option>
                       ${folders.map(f => `<option value="${f.id}" ${importState.newDeckFolderId === f.id ? 'selected' : ''}>${escapeHtml(f.name)}</option>`).join('')}
                     </select>
                   </div>
                 </div>
               `}
-              <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Default Language (Preset or Custom)</label>
-                <input id="import-language" list="language-presets" type="text" value="${escapeHtml(importState.language)}" placeholder="e.g., French" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
-              </div>
             </div>
 
-            <!-- Live Preview (Front, Back, Language — NO Script column) -->
-            <div class="pt-2">
+            <div class="pt-1">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500">Live Preview (${parsed.length} valid cards)</span>
-                <button id="btn-run-import" ${parsed.length === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-40">
-                  Import ${parsed.length} Cards
+                <span class="text-xs font-semibold text-slate-500">Preview (${parsed.length} cards)</span>
+                <button id="btn-run-import" ${parsed.length === 0 ? 'disabled' : ''} class="touch-target px-4 rounded-xl text-xs font-semibold bg-sky-600 text-white disabled:opacity-40">
+                  Import ${parsed.length}
                 </button>
               </div>
               ${parsed.length > 0 ? `
-                <div class="max-h-56 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+                <div class="max-h-52 overflow-auto border border-slate-200 dark:border-[#262b3d] rounded-xl">
                   <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 sticky top-0">
+                    <thead class="bg-slate-50 dark:bg-[#0f1117] text-slate-500 sticky top-0">
                       <tr>
                         <th class="p-2.5">Front</th>
                         <th class="p-2.5">Back</th>
                         <th class="p-2.5">Language</th>
                       </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody class="divide-y divide-slate-100 dark:divide-[#1f2433]">
                       ${parsed.slice(0, 50).map(p => {
-                        const tFront = getTypography(p.front);
-                        const tBack = getTypography(p.back);
+                        const lay = getScriptLayout(p.front);
                         return `
                           <tr>
-                            <td dir="${tFront.dir}" class="p-2.5 font-medium">${escapeHtml(p.front)}</td>
-                            <td dir="${tBack.dir}" class="p-2.5">${escapeHtml(p.back)}</td>
-                            <td class="p-2.5 whitespace-nowrap">${p.language ? renderLanguagePill(p.language, 'sm') : '<span class="text-slate-400">—</span>'}</td>
+                            <td dir="${lay.dir}" class="p-2.5 font-medium">${escapeHtml(p.front)}</td>
+                            <td class="p-2.5">${escapeHtml(p.back)}</td>
+                            <td class="p-2.5 whitespace-nowrap">${p.language ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold ${getLanguageBadgeStyle(p.language)}">${escapeHtml(p.language)}</span>` : '<span class="text-slate-400">—</span>'}</td>
                           </tr>
                         `;
                       }).join('')}
@@ -1682,18 +1810,13 @@
             </div>
           </div>
 
-          <!-- Export TSV Card -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-            <h3 class="font-bold text-base mb-3">Export Deck to Quizlet TSV</h3>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <select id="export-deck-select" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <div class="bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] rounded-2xl p-4">
+            <h3 class="font-bold text-sm mb-3">Export Deck to Quizlet TSV</h3>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <select id="export-deck-select" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]">
                 ${decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('')}
               </select>
-              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-                <input id="export-include-lang" type="checkbox" checked class="rounded text-sky-600" />
-                Include Language column
-              </label>
-              <button id="btn-export-tsv" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-500 text-white text-xs font-semibold">Download .tsv</button>
+              <button id="btn-export-tsv" class="touch-target px-4 rounded-xl bg-sky-600 text-white text-xs font-semibold shrink-0">Download .tsv</button>
             </div>
           </div>
         </div>
@@ -1705,71 +1828,66 @@
       const lastSyncText = s.lastSyncAt ? new Date(s.lastSyncAt).toLocaleString() : 'Never';
 
       return `
-        <div class="animate-fade-up space-y-6 max-w-2xl">
+        <div class="animate-fade space-y-5 max-w-2xl pb-4">
           <div>
-            <h2 class="text-2xl font-bold tracking-tight">Sync &amp; Settings</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Configure FSRS scheduling, offline storage, and optional Google Drive sync.</p>
+            <h2 class="text-xl md:text-2xl font-bold tracking-tight">Sync &amp; Settings</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">FSRS retention, offline storage, and Google Drive Smart Merge.</p>
           </div>
 
           <!-- FSRS Parameters -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
-            <h3 class="font-bold text-base">FSRS Scheduler</h3>
+          <div class="bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] rounded-2xl p-4 space-y-4">
+            <h3 class="font-bold text-sm">FSRS Scheduler</h3>
             <div>
               <div class="flex justify-between text-xs font-semibold mb-1.5">
                 <span>Desired Retention</span>
-                <span id="retention-val" class="text-sky-600 dark:text-sky-400">${Math.round(s.desiredRetention * 100)}%</span>
+                <span id="retention-val" class="text-sky-500">${Math.round(s.desiredRetention * 100)}%</span>
               </div>
-              <input id="setting-retention" type="range" min="0.80" max="0.97" step="0.01" value="${s.desiredRetention}" class="w-full accent-sky-600" />
-              <p class="text-[11px] text-slate-400 mt-1">Higher retention increases daily review volume. Recommended: 88% – 90%.</p>
+              <input id="setting-retention" type="range" min="0.80" max="0.97" step="0.01" value="${s.desiredRetention}" class="w-full accent-sky-500" />
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Maximum Interval (Days)</label>
-                <input id="setting-max-interval" type="number" min="30" max="36500" value="${s.maxInterval}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Max Interval (Days)</label>
+                <input id="setting-max-interval" type="number" min="30" max="36500" value="${s.maxInterval}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117]" />
               </div>
-              <div class="flex items-center justify-between pt-4">
-                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Show FSRS Telemetry on Cards</span>
-                <input id="setting-telemetry" type="checkbox" ${s.showTelemetry ? 'checked' : ''} class="w-4 h-4 accent-sky-600" />
-              </div>
+              <label class="touch-target flex items-center justify-between px-3 rounded-xl bg-slate-50 dark:bg-[#0f1117] border border-slate-200 dark:border-[#262b3d] cursor-pointer">
+                <span class="text-xs font-semibold">Show FSRS Telemetry</span>
+                <input id="setting-telemetry" type="checkbox" ${s.showTelemetry ? 'checked' : ''} class="w-4 h-4 accent-sky-500" />
+              </label>
             </div>
           </div>
 
           <!-- Google Drive Sync -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] rounded-2xl p-4 space-y-3.5">
             <div class="flex items-center justify-between">
-              <h3 class="font-bold text-base">Google Drive Sync</h3>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${driveAccessToken ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">
+              <h3 class="font-bold text-sm">Google Drive Sync</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${driveAccessToken ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-[#232838] dark:text-slate-400'}">
                 ${driveAccessToken ? 'Connected' : 'Not Connected'}
               </span>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              Syncs a single vault file (<code>lexicon-fsrs-vault.json</code>) directly from your browser to Google Drive using <code>drive.file</code> scope. Last sync: <strong>${escapeHtml(lastSyncText)}</strong>.
+              Syncs <code>lexicon-fsrs-vault.json</code> directly to your Google Drive. Last sync: <strong>${escapeHtml(lastSyncText)}</strong>.
             </p>
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Google OAuth 2.0 Web Client ID</label>
-              <div class="flex gap-2">
-                <input id="setting-google-client-id" type="text" value="${escapeHtml(s.googleClientId || '')}" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-mono" />
-                <button id="btn-google-connect" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-sky-500 text-white text-xs font-semibold shrink-0">Connect</button>
-              </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="setting-google-client-id" type="text" value="${escapeHtml(s.googleClientId || '')}" placeholder="Google OAuth Web Client ID" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#262b3d] bg-slate-50 dark:bg-[#0f1117] font-mono" />
+              <button id="btn-google-connect" class="touch-target px-4 rounded-xl bg-sky-600 text-white text-xs font-semibold shrink-0">Connect</button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-              <button id="btn-drive-merge" class="px-3 py-2.5 rounded-xl bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700">Sync Now (Smart Merge)</button>
-              <button id="btn-drive-push" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Push Local → Drive</button>
-              <button id="btn-drive-pull" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Pull Drive → Local</button>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button id="btn-drive-merge" class="touch-target px-3 rounded-xl bg-sky-600 text-white text-xs font-semibold">Smart Merge</button>
+              <button id="btn-drive-push" class="touch-target px-3 rounded-xl border border-slate-200 dark:border-[#262b3d] text-xs font-semibold">Push Local</button>
+              <button id="btn-drive-pull" class="touch-target px-3 rounded-xl border border-slate-200 dark:border-[#262b3d] text-xs font-semibold">Pull Drive</button>
             </div>
           </div>
 
           <!-- Offline Storage & Local Backup -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#1f2433] rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="font-bold text-base">Offline Storage &amp; Local Backup</h3>
-              <span class="text-xs font-medium text-slate-500">Persistence: <strong>${escapeHtml(persistenceStatus)}</strong></span>
+              <h3 class="font-bold text-sm">Offline Storage</h3>
+              <span class="text-xs text-slate-500"><strong>${escapeHtml(persistenceStatus)}</strong></span>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">All decks, folders, and FSRS review history are stored locally in IndexedDB (<code>LexiconFSRS</code>) with automatic localStorage backup.</p>
             <div class="flex flex-wrap gap-2">
-              <button id="btn-export-json" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold">Export JSON Backup</button>
-              <label class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800">
-                Import JSON Backup
+              <button id="btn-export-json" class="touch-target px-4 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold">Export JSON Backup</button>
+              <label class="touch-target inline-flex items-center px-4 rounded-xl border border-slate-200 dark:border-[#262b3d] text-xs font-semibold cursor-pointer">
+                Restore JSON Backup
                 <input id="input-import-json" type="file" accept=".json" class="hidden" />
               </label>
             </div>
@@ -1779,30 +1897,30 @@
     }
 
     /*************************************************************************
-     * 10. MAIN RENDER & EVENT BINDING
+     * 10. RENDER LOOP & EVENT BINDINGS
      *************************************************************************/
     function updateNavStyles() {
       const titles = {
-        decks: 'Lexicon',
-        'deck-detail': 'Deck Details',
-        study: 'Study Session',
-        import: 'Import / Export',
+        decks: 'Lexicon FSRS',
+        'deck-detail': 'Deck',
+        study: 'Study',
+        import: 'Import',
         settings: 'Sync & Settings'
       };
-      document.getElementById('mobile-header-title').textContent = titles[currentView] || 'Lexicon';
+      document.getElementById('mobile-header-title').textContent = titles[currentView] || 'Lexicon FSRS';
 
       const activeKey = currentView === 'deck-detail' ? 'decks' : currentView;
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.nav === activeKey;
-        btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+        btn.className = `nav-btn touch-target w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
           isActive
-            ? 'bg-slate-900 text-white dark:bg-sky-500/20 dark:text-sky-300'
-            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+            ? 'bg-sky-600 text-white'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1d212e]'
         }`;
       });
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const isActive = btn.dataset.nav === activeKey;
-        btn.className = `mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium transition-colors ${
+        btn.className = `mobile-nav-btn touch-target flex-1 flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[11px] font-semibold ${
           isActive ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500 dark:text-slate-400'
         }`;
       });
@@ -1827,6 +1945,9 @@
       const btnNewDeck = document.getElementById('btn-new-deck');
       if (btnNewDeck) btnNewDeck.onclick = () => showDeckModal();
 
+      document.querySelectorAll('[data-lang-filter]').forEach(el => {
+        el.onclick = () => { deckListLangFilter = el.dataset.langFilter; render(); };
+      });
       document.querySelectorAll('[data-toggle-folder]').forEach(el => {
         el.onclick = () => {
           const id = el.dataset.toggleFolder;
@@ -1848,7 +1969,7 @@
         el.onclick = () => {
           const f = activeFolders().find(x => x.id === el.dataset.deleteFolder);
           if (!f) return;
-          showConfirmModal('Delete Folder?', `Delete "${f.name}"? Decks inside will be moved to Unfiled.`, 'Delete', async () => {
+          showConfirmModal('Delete Folder?', `Delete "${f.name}"? Decks inside will move to Unfiled.`, 'Delete', async () => {
             const t = nowMs();
             f.deleted = true; f.updatedAt = t;
             vault.decks.forEach(d => { if (d.folderId === f.id) { d.folderId = null; d.updatedAt = t; } });
@@ -1863,7 +1984,7 @@
         el.onclick = () => {
           activeDeckId = el.dataset.openDeck;
           deckSearchQuery = '';
-          deckLanguageFilter = '';
+          deckDetailLangFilter = 'ALL';
           currentView = 'deck-detail';
           render();
         };
@@ -1911,9 +2032,9 @@
         const el = document.getElementById('deck-search-input');
         if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
       };
-      const langFilter = document.getElementById('deck-lang-filter');
-      if (langFilter) langFilter.onchange = (e) => {
-        deckLanguageFilter = e.target.value;
+      const detailLangFilter = document.getElementById('deck-detail-lang-filter');
+      if (detailLangFilter) detailLangFilter.onchange = (e) => {
+        deckDetailLangFilter = e.target.value;
         render();
       };
       document.querySelectorAll('[data-edit-card]').forEach(el => {
@@ -1980,50 +2101,37 @@
       if (impDelim) impDelim.onchange = (e) => { importState.fieldDelimiter = e.target.value; render(); };
       const impCustomDelim = document.getElementById('import-custom-delim');
       if (impCustomDelim) impCustomDelim.oninput = (e) => { importState.customFieldDelimiter = e.target.value; render(); };
-      const impSep = document.getElementById('import-card-sep');
-      if (impSep) impSep.onchange = (e) => { importState.cardSeparator = e.target.value; render(); };
-      const impCustomSep = document.getElementById('import-custom-sep');
-      if (impCustomSep) impCustomSep.oninput = (e) => { importState.customCardSeparator = e.target.value; render(); };
+      const impDefLang = document.getElementById('import-default-lang');
+      if (impDefLang) impDefLang.onchange = (e) => { importState.defaultLanguage = e.target.value; render(); };
+      const impCustomLang = document.getElementById('import-custom-lang');
+      if (impCustomLang) impCustomLang.oninput = (e) => { importState.customLanguage = e.target.value; render(); };
       const impMode = document.getElementById('import-target-mode');
       if (impMode) impMode.onchange = (e) => { importState.targetMode = e.target.value; render(); };
       const impTargetDeck = document.getElementById('import-target-deck');
       if (impTargetDeck) impTargetDeck.onchange = (e) => {
         importState.targetDeckId = e.target.value;
-        const d = activeDecks().find(x => x.id === importState.targetDeckId);
-        if (d) importState.language = d.language || '';
-        render();
+        const d = activeDecks().find(x => x.id === e.target.value);
+        if (d) { importState.defaultLanguage = d.language || ''; render(); }
       };
       const impNewName = document.getElementById('import-new-deck-name');
       if (impNewName) impNewName.oninput = (e) => { importState.newDeckName = e.target.value; };
       const impNewFolder = document.getElementById('import-new-deck-folder');
       if (impNewFolder) impNewFolder.onchange = (e) => { importState.newDeckFolderId = e.target.value; };
-      const impLang = document.getElementById('import-language');
-      if (impLang) impLang.oninput = (e) => {
-        importState.language = e.target.value;
-        render();
-        const el = document.getElementById('import-language');
-        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-      };
 
       const btnRunImport = document.getElementById('btn-run-import');
       if (btnRunImport) btnRunImport.onclick = async () => {
         const parsed = parseImportText();
         if (parsed.length === 0) return;
         let deckId = importState.targetDeckId;
+        const fallbackLang = importState.defaultLanguage === '__custom__'
+          ? normalizeText(importState.customLanguage)
+          : normalizeText(importState.defaultLanguage);
+
         if (importState.targetMode === 'new') {
           const name = normalizeText(importState.newDeckName);
           if (!name) return showToast('Enter a name for the new deck.', 'error');
           const t = nowMs();
-          const newDeck = {
-            id: uid(),
-            folderId: importState.newDeckFolderId || null,
-            name,
-            language: normalizeText(importState.language),
-            reverseMode: false,
-            createdAt: t,
-            updatedAt: t,
-            deleted: false
-          };
+          const newDeck = { id: uid(), folderId: importState.newDeckFolderId || null, name, language: fallbackLang, reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
           vault.decks.push(newDeck);
           deckId = newDeck.id;
         }
@@ -2042,11 +2150,10 @@
       const btnExportTsv = document.getElementById('btn-export-tsv');
       if (btnExportTsv) btnExportTsv.onclick = () => {
         const deckId = document.getElementById('export-deck-select').value;
-        const includeLang = document.getElementById('export-include-lang').checked;
         const deck = activeDecks().find(d => d.id === deckId);
         if (!deck) return;
         const cards = activeCards().filter(c => c.deckId === deckId);
-        const lines = cards.map(c => includeLang && c.language ? `${c.front}\t${c.back}\t${c.language}` : `${c.front}\t${c.back}`);
+        const lines = cards.map(c => c.language ? `${c.front}\t${c.back}\t${c.language}` : `${c.front}\t${c.back}`);
         const blob = new Blob([lines.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2112,9 +2219,9 @@
             vault = mergeVaults(vault, parsed);
             await persistVault();
             render();
-            showToast('Backup merged successfully!', 'success');
+            showToast('Backup restored & merged!', 'success');
           } catch (err) {
-            showToast(`Import failed: ${err.message}`, 'error');
+            showToast(`Restore failed: ${err.message}`, 'error');
           }
         };
         reader.readAsText(file, 'UTF-8');
@@ -2122,11 +2229,13 @@
     }
 
     /*************************************************************************
-     * 11. GLOBAL NAVIGATION, THEME, KEYBOARD SHORTCUTS & BOOTSTRAP
+     * 11. THEME SYNC, NAVIGATION, KEYBOARD SHORTCUTS & BOOTSTRAP
      *************************************************************************/
     function applyTheme(theme) {
-      if (theme === 'dark') document.documentElement.classList.add('dark');
-      else document.documentElement.classList.remove('dark');
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f1117' : '#ffffff');
     }
 
     async function toggleTheme() {
@@ -2140,7 +2249,7 @@
       const sb = document.getElementById('sidebar-network-badge');
       const md = document.getElementById('mobile-network-dot');
       if (sb) sb.innerHTML = `<span class="w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-amber-500'}"></span> ${online ? 'Online' : 'Offline'}`;
-      if (md) md.className = `w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-amber-500'}`;
+      if (md) md.className = `w-2.5 h-2.5 rounded-full mr-1 ${online ? 'bg-emerald-500' : 'bg-amber-500'}`;
     }
 
     document.querySelectorAll('[data-nav]').forEach(btn => {
@@ -2176,7 +2285,7 @@
       if (navigator.storage && navigator.storage.persist) {
         try {
           const persisted = await navigator.storage.persist();
-          persistenceStatus = persisted ? 'Persistent (Protected)' : 'Best-Effort';
+          persistenceStatus = persisted ? 'Persistent' : 'Best-Effort';
         } catch {
           persistenceStatus = 'Standard';
         }
@@ -2186,15 +2295,13 @@
 
       const loaded = await StorageEngine.loadVault();
       if (loaded) {
-        const migrated = migrateVault(loaded);
-        vault = migrated.vault;
-        if (migrated.changed) await persistVault();
+        vault = loaded;
+        if (migrateVault(vault)) await persistVault();
       } else {
         vault = createSampleVault();
         await persistVault();
       }
 
-      refreshLanguageDatalist();
       applyTheme(vault.settings.theme || 'dark');
       render();
     })();
