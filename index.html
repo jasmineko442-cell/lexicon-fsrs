@@ -8,15 +8,18 @@
   <meta name="apple-mobile-web-app-title" content="Lexicon FSRS" />
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-  <title>Lexicon FSRS — Multi-Script Spaced Repetition</title>
+  <title>Lexicon FSRS — Offline Spaced Repetition</title>
 
   <!-- Inline SVG App Icon for iOS Home Screen -->
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M45 55h90v18H45zm0 32h70v18H45zm0 32h50v18H45z' fill='%2338bdf8'/%3E%3Ccircle cx='132' cy='125' r='16' fill='%23fbbf24'/%3E%3C/svg%3E" />
 
-  <!-- Google Fonts for Scholarly Multi-Script Typography (with graceful offline system fallbacks) -->
+  <!-- Inline Data-URI Web App Manifest for Standalone PWA Installation -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Lexicon%20FSRS%22%2C%22short_name%22%3A%22Lexicon%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520180%2520180%27%253E%253Crect%2520width%3D%27180%27%2520height%3D%27180%27%2520rx%3D%2740%27%2520fill%3D%27%25230f172a%27%2F%253E%253Cpath%2520d%3D%27M45%252055h90v18H45zm0%252032h70v18H45zm0%252032h50v18H45z%27%2520fill%3D%27%252338bdf8%27%2F%253E%253Ccircle%2520cx%3D%27132%27%2520cy%3D%27125%27%2520r%3D%2716%27%2520fill%3D%27%2523fbbf24%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22180x180%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+
+  <!-- Google Fonts for Scholarly Multi-Script Typography (graceful offline system fallbacks) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Frank+Ruhl+Libre:wght@400;500;700&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif+Hebrew:wght@400;600;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -53,65 +56,64 @@
     .safe-top { padding-top: max(0.75rem, var(--sat)); }
     .safe-bottom { padding-bottom: max(0.5rem, var(--sab)); }
 
-    /* Multi-script scholarly typography rules */
-    .script-arabic {
-      font-family: 'Amiri', 'Geeza Pro', 'Arabic Typesetting', serif;
+    /* Invisible under-the-hood multi-script typography rules */
+    .typo-arabic {
+      font-family: 'Amiri', 'Noto Naskh Arabic', 'Geeza Pro', 'Arabic Typesetting', serif;
       font-size: 2.25rem;
       line-height: 2.15;
       letter-spacing: 0;
     }
-    .script-arabic-sm {
-      font-family: 'Amiri', 'Geeza Pro', 'Arabic Typesetting', serif;
+    .typo-arabic-sm {
+      font-family: 'Amiri', 'Noto Naskh Arabic', 'Geeza Pro', 'Arabic Typesetting', serif;
       font-size: 1.45rem;
       line-height: 2.0;
     }
 
-    .script-hebrew {
-      font-family: 'Frank Ruhl Libre', 'SBL Hebrew', 'Times New Roman', serif;
+    .typo-hebrew {
+      font-family: 'Noto Serif Hebrew', 'Ezra SIL', 'SBL Hebrew', 'Times New Roman', serif;
       font-size: 2.25rem;
       line-height: 2.0;
       letter-spacing: 0;
     }
-    .script-hebrew-sm {
-      font-family: 'Frank Ruhl Libre', 'SBL Hebrew', 'Times New Roman', serif;
+    .typo-hebrew-sm {
+      font-family: 'Noto Serif Hebrew', 'Ezra SIL', 'SBL Hebrew', 'Times New Roman', serif;
       font-size: 1.45rem;
       line-height: 1.9;
     }
 
-    .script-devanagari {
-      font-family: 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', serif;
+    .typo-devanagari {
+      font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', sans-serif;
       font-size: 2.1rem;
       line-height: 1.9;
     }
-    .script-devanagari-sm {
-      font-family: 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', serif;
+    .typo-devanagari-sm {
+      font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', sans-serif;
       font-size: 1.3rem;
       line-height: 1.85;
     }
 
-    .script-greek {
-      font-family: 'Gentium Plus', 'Times New Roman', serif;
+    .typo-greek {
+      font-family: 'Gentium Plus', 'Noto Serif', 'Times New Roman', serif;
       font-size: 2.0rem;
       line-height: 1.7;
     }
-    .script-greek-sm {
-      font-family: 'Gentium Plus', 'Times New Roman', serif;
+    .typo-greek-sm {
+      font-family: 'Gentium Plus', 'Noto Serif', 'Times New Roman', serif;
       font-size: 1.25rem;
       line-height: 1.6;
     }
 
-    .script-latin {
-      font-family: 'Gentium Plus', 'Inter', Georgia, serif;
+    .typo-default {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       font-size: 1.75rem;
       line-height: 1.5;
     }
-    .script-latin-sm {
-      font-family: 'Inter', sans-serif;
+    .typo-default-sm {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       font-size: 1rem;
       line-height: 1.5;
     }
 
-    /* Subtle fade-in animation */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -120,13 +122,15 @@
       animation: fadeUp 0.18s ease-out forwards;
     }
 
-    /* Custom subtle scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans selection:bg-sky-500/20">
+
+  <!-- Shared Language Presets Datalist (supports presets + any custom typed language) -->
+  <datalist id="language-presets"></datalist>
 
   <!-- App Shell -->
   <div id="app" class="flex h-full w-full overflow-hidden">
@@ -229,8 +233,14 @@
 
   <script>
     /*************************************************************************
-     * 1. UTILITIES, UNICODE NORMALIZATION & MULTI-SCRIPT DETECTION
+     * 1. UTILITIES, LANGUAGE SYSTEM & INVISIBLE TYPOGRAPHY ENGINE
      *************************************************************************/
+    const PRESET_LANGUAGES = [
+      'French', 'Classical Latin', 'Koine Greek', 'Vedic Sanskrit',
+      'Quranic Arabic', 'Egyptian Arabic', 'Biblical Hebrew', 'Italian',
+      'Russian', 'Turkish', 'Spanish', 'German', 'Japanese', 'Mandarin', 'English'
+    ];
+
     const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9));
     const nowMs = () => Date.now();
     const normalizeText = (str) => (str || '').normalize('NFC').trim();
@@ -242,24 +252,69 @@
       .replace(/'/g, '&#39;');
 
     /**
-     * Detects primary Unicode script in a string and returns direction,
-     * typography CSS classes, and badge metadata.
+     * Invisible under-the-hood typography & directionality helper.
+     * Never exposes script names to the UI—strictly for rendering fidelity.
      */
-    function detectScript(text) {
+    function getTypography(text) {
       const s = normalizeText(text);
       if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(s)) {
-        return { id: 'arabic', label: 'Arabic RTL', dir: 'rtl', cls: 'script-arabic', smCls: 'script-arabic-sm', badgeCls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' };
+        return { dir: 'rtl', cls: 'typo-arabic', smCls: 'typo-arabic-sm' };
       }
       if (/[\u0590-\u05FF]/.test(s)) {
-        return { id: 'hebrew', label: 'Hebrew RTL', dir: 'rtl', cls: 'script-hebrew', smCls: 'script-hebrew-sm', badgeCls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300' };
+        return { dir: 'rtl', cls: 'typo-hebrew', smCls: 'typo-hebrew-sm' };
       }
       if (/[\u0900-\u097F]/.test(s)) {
-        return { id: 'devanagari', label: 'Devanagari', dir: 'ltr', cls: 'script-devanagari', smCls: 'script-devanagari-sm', badgeCls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' };
+        return { dir: 'ltr', cls: 'typo-devanagari', smCls: 'typo-devanagari-sm' };
       }
       if (/[\u0370-\u03FF\u1F00-\u1FFF]/.test(s)) {
-        return { id: 'greek', label: 'Greek', dir: 'ltr', cls: 'script-greek', smCls: 'script-greek-sm', badgeCls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300' };
+        return { dir: 'ltr', cls: 'typo-greek', smCls: 'typo-greek-sm' };
       }
-      return { id: 'latin', label: 'Latin', dir: 'ltr', cls: 'script-latin', smCls: 'script-latin-sm', badgeCls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' };
+      return { dir: 'ltr', cls: 'typo-default', smCls: 'typo-default-sm' };
+    }
+
+    /**
+     * Deterministic color styling for Language pills.
+     */
+    const LANG_PALETTE = [
+      'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+      'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+      'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+      'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300',
+      'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
+      'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300',
+      'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
+      'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300'
+    ];
+
+    function getLanguageBadgeCls(lang) {
+      const clean = normalizeText(lang);
+      if (!clean) return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+      let hash = 0;
+      for (let i = 0; i < clean.length; i++) {
+        hash = ((hash << 5) - hash) + clean.charCodeAt(i);
+        hash |= 0;
+      }
+      return LANG_PALETTE[Math.abs(hash) % LANG_PALETTE.length];
+    }
+
+    function renderLanguagePill(lang, size = 'sm') {
+      const clean = normalizeText(lang);
+      if (!clean) return '';
+      const cls = getLanguageBadgeCls(clean);
+      const pad = size === 'md' ? 'px-2.5 py-0.5 text-xs' : 'px-2 py-0.5 text-[10px]';
+      return `<span class="inline-flex items-center rounded-full font-semibold ${pad} ${cls}">${escapeHtml(clean)}</span>`;
+    }
+
+    function refreshLanguageDatalist() {
+      const set = new Set(PRESET_LANGUAGES);
+      if (vault) {
+        activeDecks().forEach(d => { if (d.language) set.add(d.language); });
+        activeCards().forEach(c => { if (c.language) set.add(c.language); });
+      }
+      const dl = document.getElementById('language-presets');
+      if (dl) {
+        dl.innerHTML = Array.from(set).sort().map(l => `<option value="${escapeHtml(l)}"></option>`).join('');
+      }
     }
 
     function showToast(message, type = 'info') {
@@ -284,7 +339,6 @@
      * 2. FSRS SPACED REPETITION ENGINE (DSR MODEL — PURE JS)
      *************************************************************************/
     const FSRS = (() => {
-      // Standard FSRS-4.5 default parameters (17 weights)
       const W = [
         0.4872, 1.4003, 3.7145, 13.8206,
         5.1618, 1.2298, 0.8975, 0.031,
@@ -292,35 +346,26 @@
         0.0793, 0.3246, 1.587, 0.2272, 2.8755
       ];
       const DECAY = -0.5;
-      const FACTOR = 19 / 81; // Ensures R(S, S) = 0.9
+      const FACTOR = 19 / 81;
       const DAY_MS = 86400000;
       const MIN_MS = 60000;
 
       const STATE_LABELS = ['New', 'Learning', 'Review', 'Relearning'];
 
-      function clamp(val, min, max) {
-        return Math.min(Math.max(val, min), max);
-      }
+      function clamp(val, min, max) { return Math.min(Math.max(val, min), max); }
 
-      // Retrievability R(t, S) where t is elapsed days
       function retrievability(elapsedDays, stability) {
         if (!stability || stability <= 0) return 0;
         return Math.pow(1 + FACTOR * (Math.max(0, elapsedDays) / stability), DECAY);
       }
 
-      // Optimal interval in days for a given stability and desired retention
       function nextIntervalDays(stability, desiredRetention, maxInterval) {
         const ivl = (stability / FACTOR) * (Math.pow(desiredRetention, 1 / DECAY) - 1);
         return clamp(Math.round(ivl), 1, maxInterval || 36500);
       }
 
-      function initStability(rating) {
-        return Math.max(0.1, W[rating - 1]);
-      }
-
-      function initDifficulty(rating) {
-        return clamp(W[4] - (rating - 3) * W[5], 1, 10);
-      }
+      function initStability(rating) { return Math.max(0.1, W[rating - 1]); }
+      function initDifficulty(rating) { return clamp(W[4] - (rating - 3) * W[5], 1, 10); }
 
       function nextDifficulty(d, rating) {
         const nextD = d - W[6] * (rating - 3);
@@ -359,9 +404,6 @@
         return `${(days / 365).toFixed(1).replace(/\.0$/, '')}y`;
       }
 
-      /**
-       * Computes the next FSRS state for a card given rating (1=Again, 2=Hard, 3=Good, 4=Easy).
-       */
       function schedule(cardFsrs, rating, now, settings) {
         const desiredRetention = settings.desiredRetention || 0.90;
         const maxInterval = settings.maxInterval || 36500;
@@ -376,53 +418,35 @@
         let intervalMs = 0;
 
         if (f.state === 0) {
-          // New card
           newS = initStability(rating);
           newD = initDifficulty(rating);
-          if (rating === 1) {
-            newState = 1; // Learning
-            intervalMs = 1 * MIN_MS;
-          } else if (rating === 2) {
-            newState = 1; // Learning
-            intervalMs = 6 * MIN_MS;
-          } else if (rating === 3) {
-            newState = 1; // Learning
-            intervalMs = 10 * MIN_MS;
-          } else {
-            newState = 2; // Review
-            const days = Math.max(1, nextIntervalDays(newS, desiredRetention, maxInterval));
-            intervalMs = days * DAY_MS;
+          if (rating === 1) { newState = 1; intervalMs = 1 * MIN_MS; }
+          else if (rating === 2) { newState = 1; intervalMs = 6 * MIN_MS; }
+          else if (rating === 3) { newState = 1; intervalMs = 10 * MIN_MS; }
+          else {
+            newState = 2;
+            intervalMs = Math.max(1, nextIntervalDays(newS, desiredRetention, maxInterval)) * DAY_MS;
           }
         } else if (f.state === 1 || f.state === 3) {
-          // Learning or Relearning
           const r = retrievability(elapsedDays, Math.max(0.1, f.stability));
           newD = nextDifficulty(f.difficulty || initDifficulty(3), rating);
-          if (rating === 1) {
-            newState = f.state;
-            newS = Math.max(0.1, f.stability * 0.7);
-            intervalMs = 1 * MIN_MS;
-          } else if (rating === 2) {
-            newState = f.state;
-            newS = Math.max(0.2, f.stability);
-            intervalMs = 10 * MIN_MS;
-          } else if (rating === 3) {
-            newState = 2; // Graduate to Review
+          if (rating === 1) { newState = f.state; newS = Math.max(0.1, f.stability * 0.7); intervalMs = 1 * MIN_MS; }
+          else if (rating === 2) { newState = f.state; newS = Math.max(0.2, f.stability); intervalMs = 10 * MIN_MS; }
+          else if (rating === 3) {
+            newState = 2;
             newS = Math.max(0.5, f.stability);
-            const days = nextIntervalDays(newS, desiredRetention, maxInterval);
-            intervalMs = days * DAY_MS;
+            intervalMs = nextIntervalDays(newS, desiredRetention, maxInterval) * DAY_MS;
           } else {
-            newState = 2; // Easy graduate
+            newState = 2;
             newS = nextRecallStability(newD, Math.max(0.5, f.stability), r, 4);
-            const days = Math.max(2, nextIntervalDays(newS, desiredRetention, maxInterval));
-            intervalMs = days * DAY_MS;
+            intervalMs = Math.max(2, nextIntervalDays(newS, desiredRetention, maxInterval)) * DAY_MS;
           }
         } else {
-          // Review state (2)
           const r = retrievability(elapsedDays, f.stability);
           newD = nextDifficulty(f.difficulty, rating);
           if (rating === 1) {
             newLapses += 1;
-            newState = 3; // Relearning
+            newState = 3;
             newS = nextForgetStability(newD, f.stability, r);
             intervalMs = 10 * MIN_MS;
           } else {
@@ -431,8 +455,7 @@
             let days = nextIntervalDays(newS, desiredRetention, maxInterval);
             if (rating === 2) days = Math.max(1, Math.min(days, Math.round(f.stability * 1.2) || 1));
             if (rating === 4) days = Math.max(days + 1, Math.round(days * 1.15));
-            days = clamp(days, 1, maxInterval);
-            intervalMs = days * DAY_MS;
+            intervalMs = clamp(days, 1, maxInterval) * DAY_MS;
           }
         }
 
@@ -469,7 +492,7 @@
     })();
 
     /*************************************************************************
-     * 3. INDEXEDDB STORAGE ENGINE (LexiconFSRS) + LOCALSTORAGE FALLBACK
+     * 3. INDEXEDDB STORAGE ENGINE (LexiconFSRS) + SAFE MIGRATION
      *************************************************************************/
     const StorageEngine = (() => {
       const DB_NAME = 'LexiconFSRS';
@@ -519,9 +542,9 @@
         }
       }
 
-      async function saveVault(vault) {
+      async function saveVault(vaultObj) {
         try {
-          localStorage.setItem(LS_KEY, JSON.stringify(vault));
+          localStorage.setItem(LS_KEY, JSON.stringify(vaultObj));
         } catch (e) {
           console.warn('localStorage backup warning:', e);
         }
@@ -529,7 +552,7 @@
           const db = await openDB();
           await new Promise((resolve, reject) => {
             const tx = db.transaction(STORE_NAME, 'readwrite');
-            tx.objectStore(STORE_NAME).put(vault, VAULT_KEY);
+            tx.objectStore(STORE_NAME).put(vaultObj, VAULT_KEY);
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
           });
@@ -541,16 +564,74 @@
       return { loadVault, saveVault };
     })();
 
+    /**
+     * Safely migrates existing vaults from prior versions without wiping user data.
+     * Strips any legacy `script` display tags and backfills `language` from deck metadata.
+     */
+    function inferLanguageFromDeckName(name) {
+      const n = (name || '').toLowerCase();
+      for (const preset of PRESET_LANGUAGES) {
+        if (n.includes(preset.toLowerCase())) return preset;
+      }
+      if (n.includes('sanskrit')) return 'Vedic Sanskrit';
+      if (n.includes('greek')) return 'Koine Greek';
+      if (n.includes('latin')) return 'Classical Latin';
+      if (n.includes('arabic')) return 'Quranic Arabic';
+      if (n.includes('hebrew')) return 'Biblical Hebrew';
+      return '';
+    }
+
+    function migrateVault(v) {
+      let changed = false;
+      v.folders = Array.isArray(v.folders) ? v.folders : [];
+      v.decks = Array.isArray(v.decks) ? v.decks : [];
+      v.cards = Array.isArray(v.cards) ? v.cards : [];
+      v.settings = {
+        desiredRetention: 0.90,
+        maxInterval: 36500,
+        theme: 'dark',
+        showTelemetry: true,
+        googleClientId: '',
+        lastSyncAt: null,
+        ...(v.settings || {})
+      };
+
+      const deckLangMap = new Map();
+      for (const d of v.decks) {
+        if (typeof d.language !== 'string') {
+          d.language = inferLanguageFromDeckName(d.name);
+          changed = true;
+        }
+        if ('script' in d) { delete d.script; changed = true; }
+        deckLangMap.set(d.id, d.language);
+      }
+
+      for (const c of v.cards) {
+        if ('script' in c) { delete c.script; changed = true; }
+        if (typeof c.language !== 'string') {
+          c.language = deckLangMap.get(c.deckId) || '';
+          changed = true;
+        }
+      }
+
+      if ((v.version || 1) < 2) {
+        v.version = 2;
+        changed = true;
+      }
+      return { vault: v, changed };
+    }
+
     /*************************************************************************
-     * 4. SAMPLE MULTI-SCRIPT DATA GENERATOR
+     * 4. SAMPLE DATA GENERATOR (SEEDED ONLY ON EMPTY DB)
      *************************************************************************/
-    function createEmptyCard(deckId, front, back, notes = '') {
+    function createEmptyCard(deckId, front, back, language = '', notes = '') {
       const t = nowMs();
       return {
         id: uid(),
         deckId,
         front: normalizeText(front),
         back: normalizeText(back),
+        language: normalizeText(language),
         notes: normalizeText(notes),
         fsrs: {
           state: 0,
@@ -569,50 +650,52 @@
 
     function createSampleVault() {
       const t = nowMs();
+      const fModern = { id: 'f-modern', name: 'Modern Languages', parentId: null, createdAt: t, updatedAt: t, deleted: false };
       const fClassical = { id: 'f-classical', name: 'Classical & Ancient', parentId: null, createdAt: t, updatedAt: t, deleted: false };
       const fSemitic = { id: 'f-semitic', name: 'Semitic', parentId: null, createdAt: t, updatedAt: t, deleted: false };
 
-      const dSanskrit = { id: 'd-sanskrit', folderId: fClassical.id, name: 'Vedic Sanskrit', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
-      const dGreek = { id: 'd-greek', folderId: fClassical.id, name: 'Koine Greek', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
-      const dLatin = { id: 'd-latin', folderId: fClassical.id, name: 'Classical Latin', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
-      const dArabic = { id: 'd-arabic', folderId: fSemitic.id, name: 'Quranic Arabic', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
-      const dHebrew = { id: 'd-hebrew', folderId: fSemitic.id, name: 'Biblical Hebrew', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+      const dFrench = { id: 'd-french', folderId: fModern.id, name: 'French Essentials', language: 'French', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+      const dSanskrit = { id: 'd-sanskrit', folderId: fClassical.id, name: 'Vedic Sanskrit', language: 'Vedic Sanskrit', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+      const dGreek = { id: 'd-greek', folderId: fClassical.id, name: 'Koine Greek', language: 'Koine Greek', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+      const dLatin = { id: 'd-latin', folderId: fClassical.id, name: 'Classical Latin', language: 'Classical Latin', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+      const dArabic = { id: 'd-arabic', folderId: fSemitic.id, name: 'Quranic Arabic', language: 'Quranic Arabic', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+      const dHebrew = { id: 'd-hebrew', folderId: fSemitic.id, name: 'Biblical Hebrew', language: 'Biblical Hebrew', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
 
       const cards = [
+        // French
+        createEmptyCard(dFrench.id, 'avoir la flemme', "to feel lazy, can't be bothered", 'French', "J'ai la flemme de cuisiner ce soir."),
+        createEmptyCard(dFrench.id, 'se creuser la tête', "to rack one's brains", 'French', 'Je me creuse la tête sur ce problème.'),
+        createEmptyCard(dFrench.id, 'd’emblée', 'from the outset, right away', 'French', 'Elle a repéré la faille d’emblée.'),
         // Vedic Sanskrit
-        createEmptyCard(dSanskrit.id, 'अग्निः', 'fire; sacrificial fire, Agni', 'agníḥ (m. nom. sg., i-stem) — RV 1.1.1: agním īḷe puróhitam'),
-        createEmptyCard(dSanskrit.id, 'ऋतम्', 'cosmic order, truth, sacred law', 'ṛtám (n. nom. sg., a-stem) — from √ṛ (to go, fit together)'),
-        createEmptyCard(dSanskrit.id, 'धर्मः', 'law, duty, upholding order', 'dhármaḥ (m. nom. sg.) — from √dhṛ (to hold, sustain)'),
-        createEmptyCard(dSanskrit.id, 'वाक्', 'speech, sacred word, voice', 'vāk (f. nom. sg., root noun from √vac)'),
+        createEmptyCard(dSanskrit.id, 'अग्निः', 'fire; sacrificial fire, Agni', 'Vedic Sanskrit', 'agníḥ (m. nom. sg., i-stem) — RV 1.1.1'),
+        createEmptyCard(dSanskrit.id, 'ऋतम्', 'cosmic order, truth, sacred law', 'Vedic Sanskrit', 'ṛtám (n. nom. sg.) — from √ṛ'),
+        createEmptyCard(dSanskrit.id, 'धर्मः', 'law, duty, upholding order', 'Vedic Sanskrit', 'dhármaḥ (m. nom. sg.) — from √dhṛ'),
         // Koine Greek
-        createEmptyCard(dGreek.id, 'ἀλήθεια', 'truth, reality, unconcealedness', 'alētheia (f., ἀλήθεια, -ας) — α-privative + λήθη'),
-        createEmptyCard(dGreek.id, 'λόγος', 'word, reason, account, principle', 'lógos (m., λόγος, -ου) — cf. λέγω'),
-        createEmptyCard(dGreek.id, 'μετάνοια', 'repentance, change of mind', 'metánoia (f., μετάνοια, -ας) — μετά + νοῦς'),
+        createEmptyCard(dGreek.id, 'ἀλήθεια', 'truth, reality, unconcealedness', 'Koine Greek', 'alētheia (f., ἀλήθεια, -ας)'),
+        createEmptyCard(dGreek.id, 'λόγος', 'word, reason, account, principle', 'Koine Greek', 'lógos (m., λόγος, -ου)'),
         // Classical Latin
-        createEmptyCard(dLatin.id, 'ratiō', 'reason, calculation, account', 'ratiō, ratiōnis (f., 3rd decl.)'),
-        createEmptyCard(dLatin.id, 'virtūs', 'courage, excellence, moral strength', 'virtūs, virtūtis (f., 3rd decl.) — from vir'),
+        createEmptyCard(dLatin.id, 'ratiō', 'reason, calculation, account', 'Classical Latin', 'ratiō, ratiōnis (f., 3rd decl.)'),
+        createEmptyCard(dLatin.id, 'virtūs', 'courage, excellence, moral strength', 'Classical Latin', 'virtūs, virtūtis (f., 3rd decl.)'),
         // Quranic Arabic
-        createEmptyCard(dArabic.id, 'كِتَابٌ', 'book, scripture, decree', 'kitābun (root: ك-ت-ب) — pl. كُتُبٌ'),
-        createEmptyCard(dArabic.id, 'عِلْمٌ', 'knowledge, understanding, science', 'ʿilmun (root: ع-ل-م) — verbal noun (maṣdar)'),
-        createEmptyCard(dArabic.id, 'حِكْمَةٌ', 'wisdom, sound judgment', 'ḥikmatun (root: ح-ك-م)'),
+        createEmptyCard(dArabic.id, 'كِتَابٌ', 'book, scripture, decree', 'Quranic Arabic', 'kitābun (root: ك-ت-ب) — pl. كُتُبٌ'),
+        createEmptyCard(dArabic.id, 'عِلْمٌ', 'knowledge, understanding, science', 'Quranic Arabic', 'ʿilmun (root: ع-ل-م)'),
         // Biblical Hebrew
-        createEmptyCard(dHebrew.id, 'בְּרֵאשִׁית', 'in the beginning', 'bə·rē·šîṯ (prep. בְּ + noun רֵאשִׁית) — Gen 1:1'),
-        createEmptyCard(dHebrew.id, 'חָכְמָה', 'wisdom, skill, insight', 'ḥoḵ·māh (f. sg., root ח-כ-ם)'),
-        createEmptyCard(dHebrew.id, 'שָׁלוֹם', 'peace, wholeness, completeness', 'šā·lôm (m. sg., root ש-ל-ם)')
+        createEmptyCard(dHebrew.id, 'בְּרֵאשִׁית', 'in the beginning', 'Biblical Hebrew', 'bə·rē·šîṯ — Gen 1:1'),
+        createEmptyCard(dHebrew.id, 'שָׁלוֹם', 'peace, wholeness, completeness', 'Biblical Hebrew', 'šā·lôm (m. sg., root ש-ל-ם)')
       ];
 
       return {
-        version: 1,
+        version: 2,
         settings: {
           desiredRetention: 0.90,
           maxInterval: 36500,
-          theme: 'light',
+          theme: 'dark',
           showTelemetry: true,
           googleClientId: '',
           lastSyncAt: null
         },
-        folders: [fClassical, fSemitic],
-        decks: [dSanskrit, dGreek, dLatin, dArabic, dHebrew],
+        folders: [fModern, fClassical, fSemitic],
+        decks: [dFrench, dSanskrit, dGreek, dLatin, dArabic, dHebrew],
         cards
       };
     }
@@ -628,15 +711,20 @@
     let driveAccessToken = null;
     let driveTokenClient = null;
 
+    // Deck detail filters
+    let deckSearchQuery = '';
+    let deckLanguageFilter = '';
+
     // Study session state
     let studySession = {
       title: '',
       queue: [],
+      initialCount: 0,
       currentIndex: 0,
       flipped: false,
       reverseMode: false,
       reviewedCount: 0,
-      sourceType: null, // 'deck' | 'folder'
+      sourceType: null,
       sourceId: null
     };
 
@@ -644,13 +732,14 @@
     let importState = {
       rawText: '',
       fieldDelimiter: '\t',
-      customFieldDelimiter: '|',
+      customFieldDelimiter: '::',
       cardSeparator: '\n',
       customCardSeparator: '---',
       targetMode: 'existing', // 'existing' | 'new'
       targetDeckId: '',
       newDeckName: '',
-      newDeckFolderId: ''
+      newDeckFolderId: '',
+      language: ''
     };
 
     function activeFolders() { return vault.folders.filter(f => !f.deleted); }
@@ -662,12 +751,8 @@
       const cards = activeCards().filter(c => c.deckId === deckId);
       let due = 0, newCount = 0;
       for (const c of cards) {
-        if (c.fsrs.state === 0) {
-          newCount++;
-          due++;
-        } else if (c.fsrs.due <= now) {
-          due++;
-        }
+        if (c.fsrs.state === 0) { newCount++; due++; }
+        else if (c.fsrs.due <= now) { due++; }
       }
       return { due, newCount, total: cards.length };
     }
@@ -675,9 +760,7 @@
     function getDescendantFolderIds(folderId) {
       const ids = [folderId];
       const children = activeFolders().filter(f => f.parentId === folderId);
-      for (const child of children) {
-        ids.push(...getDescendantFolderIds(child.id));
-      }
+      for (const child of children) ids.push(...getDescendantFolderIds(child.id));
       return ids;
     }
 
@@ -687,14 +770,13 @@
       let due = 0, newCount = 0, total = 0;
       for (const d of decks) {
         const s = getDeckStats(d.id);
-        due += s.due;
-        newCount += s.newCount;
-        total += s.total;
+        due += s.due; newCount += s.newCount; total += s.total;
       }
       return { due, newCount, total };
     }
 
     async function persistVault() {
+      refreshLanguageDatalist();
       await StorageEngine.saveVault(vault);
     }
 
@@ -717,17 +799,18 @@
     }
 
     function mergeVaults(localV, remoteV) {
-      return {
-        version: Math.max(localV.version || 1, remoteV.version || 1),
+      const merged = {
+        version: Math.max(localV.version || 2, remoteV.version || 2),
         settings: {
           ...remoteV.settings,
-          ...localV.settings, // keep local device theme & clientId
+          ...localV.settings,
           lastSyncAt: nowMs()
         },
         folders: smartMergeArrays(localV.folders || [], remoteV.folders || []),
         decks: smartMergeArrays(localV.decks || [], remoteV.decks || []),
         cards: smartMergeArrays(localV.cards || [], remoteV.cards || [])
       };
+      return migrateVault(merged).vault;
     }
 
     async function driveFindVaultFile(token) {
@@ -778,22 +861,15 @@
 
     function connectGoogleDrive() {
       const clientId = (vault.settings.googleClientId || '').trim();
-      if (!clientId) {
-        showToast('Enter your Google OAuth 2.0 Web Client ID first.', 'error');
-        return;
-      }
+      if (!clientId) return showToast('Enter your Google OAuth 2.0 Web Client ID first.', 'error');
       if (!window.google || !google.accounts || !google.accounts.oauth2) {
-        showToast('Google Identity Services script is unavailable offline.', 'error');
-        return;
+        return showToast('Google Identity Services script is unavailable offline.', 'error');
       }
       driveTokenClient = google.accounts.oauth2.initTokenClient({
         client_id: clientId,
         scope: DRIVE_SCOPE,
         callback: (resp) => {
-          if (resp.error) {
-            showToast(`Google Sign-In error: ${resp.error}`, 'error');
-            return;
-          }
+          if (resp.error) return showToast(`Google Sign-In error: ${resp.error}`, 'error');
           driveAccessToken = resp.access_token;
           showToast('Connected to Google Drive!', 'success');
           render();
@@ -803,14 +879,8 @@
     }
 
     async function runDriveAction(mode) {
-      if (!navigator.onLine) {
-        showToast('You are currently offline.', 'error');
-        return;
-      }
-      if (!driveAccessToken) {
-        showToast('Please connect to Google Drive first.', 'error');
-        return;
-      }
+      if (!navigator.onLine) return showToast('You are currently offline.', 'error');
+      if (!driveAccessToken) return showToast('Please connect to Google Drive first.', 'error');
       try {
         showToast('Syncing with Google Drive...', 'info');
         const file = await driveFindVaultFile(driveAccessToken);
@@ -821,19 +891,15 @@
           await persistVault();
           showToast('Pushed local vault to Google Drive.', 'success');
         } else if (mode === 'pull') {
-          if (!file) {
-            showToast('No vault file found in Google Drive yet.', 'error');
-            return;
-          }
+          if (!file) return showToast('No vault file found in Google Drive yet.', 'error');
           const remote = await driveDownloadVault(driveAccessToken, file.id);
-          vault = {
+          vault = migrateVault({
             ...remote,
             settings: { ...remote.settings, googleClientId: vault.settings.googleClientId, lastSyncAt: nowMs() }
-          };
+          }).vault;
           await persistVault();
           showToast('Pulled vault from Google Drive.', 'success');
         } else {
-          // Smart Merge
           if (file) {
             const remote = await driveDownloadVault(driveAccessToken, file.id);
             vault = mergeVaults(vault, remote);
@@ -857,8 +923,7 @@
      *************************************************************************/
     function openModal(html) {
       const root = document.getElementById('modal-root');
-      const box = document.getElementById('modal-box');
-      box.innerHTML = html;
+      document.getElementById('modal-box').innerHTML = html;
       root.classList.remove('hidden');
       root.classList.add('flex');
     }
@@ -885,10 +950,7 @@
         </div>
       `);
       document.getElementById('m-cancel').onclick = closeModal;
-      document.getElementById('m-confirm').onclick = async () => {
-        closeModal();
-        await onConfirm();
-      };
+      document.getElementById('m-confirm').onclick = async () => { closeModal(); await onConfirm(); };
     }
 
     function showFolderModal(folder = null) {
@@ -904,7 +966,7 @@
           <div class="mt-4 space-y-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Folder Name</label>
-              <input id="m-folder-name" type="text" value="${isEdit ? escapeHtml(folder.name) : ''}" placeholder="e.g., Indo-Iranian" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <input id="m-folder-name" type="text" value="${isEdit ? escapeHtml(folder.name) : ''}" placeholder="e.g., Romance Languages" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Parent Folder</label>
@@ -927,9 +989,7 @@
         if (!name) return showToast('Folder name is required.', 'error');
         const t = nowMs();
         if (isEdit) {
-          folder.name = name;
-          folder.parentId = parentId;
-          folder.updatedAt = t;
+          folder.name = name; folder.parentId = parentId; folder.updatedAt = t;
         } else {
           vault.folders.push({ id: uid(), name, parentId, createdAt: t, updatedAt: t, deleted: false });
         }
@@ -953,8 +1013,18 @@
           <div class="mt-4 space-y-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Deck Name</label>
-              <input id="m-deck-name" type="text" value="${isEdit ? escapeHtml(deck.name) : ''}" placeholder="e.g., Attic Greek Verbs" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <input id="m-deck-name" type="text" value="${isEdit ? escapeHtml(deck.name) : ''}" placeholder="e.g., French Conversational Idioms" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Language (Select Preset or Type Custom)</label>
+              <input id="m-deck-lang" list="language-presets" type="text" value="${isEdit ? escapeHtml(deck.language || '') : ''}" placeholder="e.g., French, Vedic Sanskrit, Japanese..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            ${isEdit ? `
+              <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                <input id="m-deck-cascade-lang" type="checkbox" class="rounded accent-sky-600" />
+                Also update language tag on all existing cards in this deck
+              </label>
+            ` : ''}
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Folder</label>
               <select id="m-deck-folder" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
@@ -972,15 +1042,26 @@
       document.getElementById('m-cancel').onclick = closeModal;
       document.getElementById('m-save').onclick = async () => {
         const name = normalizeText(document.getElementById('m-deck-name').value);
+        const language = normalizeText(document.getElementById('m-deck-lang').value);
         const folderId = document.getElementById('m-deck-folder').value || null;
         if (!name) return showToast('Deck name is required.', 'error');
         const t = nowMs();
         if (isEdit) {
           deck.name = name;
+          deck.language = language;
           deck.folderId = folderId;
           deck.updatedAt = t;
+          const cascade = document.getElementById('m-deck-cascade-lang')?.checked;
+          if (cascade) {
+            vault.cards.forEach(c => {
+              if (!c.deleted && c.deckId === deck.id) {
+                c.language = language;
+                c.updatedAt = t;
+              }
+            });
+          }
         } else {
-          vault.decks.push({ id: uid(), folderId, name, reverseMode: false, createdAt: t, updatedAt: t, deleted: false });
+          vault.decks.push({ id: uid(), folderId, name, language, reverseMode: false, createdAt: t, updatedAt: t, deleted: false });
         }
         await persistVault();
         closeModal();
@@ -991,21 +1072,28 @@
 
     function showCardModal(deckId, card = null) {
       const isEdit = !!card;
+      const deck = activeDecks().find(d => d.id === deckId);
+      const defaultLang = isEdit ? (card.language || '') : (deck?.language || '');
+
       openModal(`
         <div class="p-6">
           <h3 class="text-lg font-bold">${isEdit ? 'Edit Card' : 'Add New Card'}</h3>
           <div class="mt-4 space-y-4">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Front (Term / Script)</label>
-              <textarea id="m-card-front" rows="2" placeholder="Supports Devanagari, Arabic, Hebrew, Greek, Latin..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base focus:outline-none focus:ring-2 focus:ring-sky-500">${isEdit ? escapeHtml(card.front) : ''}</textarea>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Front (Term / Phrase)</label>
+              <textarea id="m-card-front" rows="2" placeholder="Enter term in any language..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base focus:outline-none focus:ring-2 focus:ring-sky-500">${isEdit ? escapeHtml(card.front) : ''}</textarea>
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Back (Definition / Gloss)</label>
               <textarea id="m-card-back" rows="2" placeholder="Meaning or translation" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">${isEdit ? escapeHtml(card.back) : ''}</textarea>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Notes / Transliteration / Morphology (Optional)</label>
-              <textarea id="m-card-notes" rows="2" placeholder="IAST, root, declension, example..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">${isEdit ? escapeHtml(card.notes) : ''}</textarea>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Language (Preset or Custom)</label>
+              <input id="m-card-lang" list="language-presets" type="text" value="${escapeHtml(defaultLang)}" placeholder="e.g., French, Koine Greek..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Notes / Example / Morphology (Optional)</label>
+              <textarea id="m-card-notes" rows="2" placeholder="Example sentence, root, declension..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">${isEdit ? escapeHtml(card.notes) : ''}</textarea>
             </div>
           </div>
           <div class="mt-6 flex justify-end gap-2">
@@ -1018,16 +1106,18 @@
       document.getElementById('m-save').onclick = async () => {
         const front = normalizeText(document.getElementById('m-card-front').value);
         const back = normalizeText(document.getElementById('m-card-back').value);
+        const language = normalizeText(document.getElementById('m-card-lang').value);
         const notes = normalizeText(document.getElementById('m-card-notes').value);
         if (!front || !back) return showToast('Front and Back fields are required.', 'error');
         const t = nowMs();
         if (isEdit) {
           card.front = front;
           card.back = back;
+          card.language = language;
           card.notes = notes;
           card.updatedAt = t;
         } else {
-          vault.cards.push(createEmptyCard(deckId, front, back, notes));
+          vault.cards.push(createEmptyCard(deckId, front, back, language, notes));
         }
         await persistVault();
         closeModal();
@@ -1050,6 +1140,7 @@
       studySession = {
         title: deck.name,
         queue: dueCards,
+        initialCount: dueCards.length,
         currentIndex: 0,
         flipped: false,
         reverseMode: !!deck.reverseMode,
@@ -1074,6 +1165,7 @@
       studySession = {
         title: `${folder.name} (Folder)`,
         queue: dueCards,
+        initialCount: dueCards.length,
         currentIndex: 0,
         flipped: false,
         reverseMode: false,
@@ -1094,7 +1186,6 @@
       card.updatedAt = now;
       studySession.reviewedCount++;
 
-      // If card is still due within 20 minutes (Learning/Relearning), re-queue it in this session
       if (card.fsrs.due - now <= 20 * 60000) {
         studySession.queue.push(card);
       }
@@ -1157,7 +1248,10 @@
         return `
           <div class="flex items-center justify-between gap-2 p-2.5 pl-3 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
             <button data-open-deck="${deck.id}" class="flex-1 text-left min-w-0">
-              <div class="font-medium text-sm text-slate-900 dark:text-slate-100 truncate">${escapeHtml(deck.name)}</div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-medium text-sm text-slate-900 dark:text-slate-100 truncate">${escapeHtml(deck.name)}</span>
+                ${renderLanguagePill(deck.language, 'sm')}
+              </div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2">
                 <span class="${s.due > 0 ? 'text-sky-600 dark:text-sky-400 font-semibold' : ''}">${s.due} Due</span>
                 <span>·</span>
@@ -1213,15 +1307,19 @@
       `;
     }
 
-    let deckSearchQuery = '';
     function renderDeckDetailView() {
       const deck = activeDecks().find(d => d.id === activeDeckId);
       if (!deck) { currentView = 'decks'; return renderDecksView(); }
       const stats = getDeckStats(deck.id);
+      const allDeckCards = activeCards().filter(c => c.deckId === deck.id);
+      const deckLanguages = Array.from(new Set(allDeckCards.map(c => c.language).filter(Boolean))).sort();
+
       const q = deckSearchQuery.toLowerCase();
-      const cards = activeCards()
-        .filter(c => c.deckId === deck.id)
-        .filter(c => !q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q) || (c.notes || '').toLowerCase().includes(q));
+      const cards = allDeckCards.filter(c => {
+        const matchText = !q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q) || (c.notes || '').toLowerCase().includes(q) || (c.language || '').toLowerCase().includes(q);
+        const matchLang = !deckLanguageFilter || c.language === deckLanguageFilter;
+        return matchText && matchLang;
+      });
 
       return `
         <div class="animate-fade-up">
@@ -1233,7 +1331,10 @@
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 mb-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 class="text-xl font-bold">${escapeHtml(deck.name)}</h2>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <h2 class="text-xl font-bold">${escapeHtml(deck.name)}</h2>
+                  ${renderLanguagePill(deck.language, 'md')}
+                </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${stats.due} due · ${stats.newCount} new · ${stats.total} total</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -1247,23 +1348,29 @@
             </div>
           </div>
 
-          <div class="mb-4">
-            <input id="deck-search-input" type="search" value="${escapeHtml(deckSearchQuery)}" placeholder="Search cards in this deck..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <div class="flex flex-col sm:flex-row gap-2.5 mb-4">
+            <input id="deck-search-input" type="search" value="${escapeHtml(deckSearchQuery)}" placeholder="Search cards in this deck..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            ${deckLanguages.length > 0 ? `
+              <select id="deck-lang-filter" class="sm:w-48 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm">
+                <option value="">All Languages</option>
+                ${deckLanguages.map(l => `<option value="${escapeHtml(l)}" ${deckLanguageFilter === l ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}
+              </select>
+            ` : ''}
           </div>
 
           <div class="space-y-2.5">
             ${cards.length === 0 ? `<div class="text-center py-12 text-sm text-slate-400">No cards found. Add a card or import via TSV.</div>` : cards.map(c => {
-              const scFront = detectScript(c.front);
-              const scBack = detectScript(c.back);
+              const tFront = getTypography(c.front);
+              const tBack = getTypography(c.back);
               return `
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 flex items-start justify-between gap-3">
                   <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-2 mb-1">
-                      <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${scFront.badgeCls}">${scFront.label}</span>
+                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                      ${renderLanguagePill(c.language, 'sm')}
                       <span class="text-[11px] text-slate-400">${FSRS.STATE_LABELS[c.fsrs.state]} · S:${c.fsrs.stability.toFixed(1)}d</span>
                     </div>
-                    <div dir="${scFront.dir}" class="${scFront.smCls} font-semibold text-slate-900 dark:text-white">${escapeHtml(c.front)}</div>
-                    <div dir="${scBack.dir}" class="text-sm text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(c.back)}</div>
+                    <div dir="${tFront.dir}" class="${tFront.smCls} font-semibold text-slate-900 dark:text-white">${escapeHtml(c.front)}</div>
+                    <div dir="${tBack.dir}" class="text-sm text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(c.back)}</div>
                     ${c.notes ? `<div class="text-xs text-slate-400 mt-1.5 italic">${escapeHtml(c.notes)}</div>` : ''}
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
@@ -1297,8 +1404,11 @@
                 const s = getDeckStats(d.id);
                 return `
                   <button data-study-deck="${d.id}" class="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 transition-colors">
-                    <span class="font-semibold text-sm">${escapeHtml(d.name)}</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${s.due > 0 ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}">${s.due} due</span>
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="font-semibold text-sm truncate">${escapeHtml(d.name)}</span>
+                      ${renderLanguagePill(d.language, 'sm')}
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 ${s.due > 0 ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}">${s.due} due</span>
                   </button>
                 `;
               }).join('')}
@@ -1323,23 +1433,36 @@
 
       const promptText = studySession.reverseMode ? card.back : card.front;
       const answerText = studySession.reverseMode ? card.front : card.back;
-      const promptScript = detectScript(promptText);
-      const answerScript = detectScript(answerText);
+      const promptTypo = getTypography(promptText);
+      const answerTypo = getTypography(answerText);
       const now = nowMs();
       const previews = FSRS.previewAll(card.fsrs, now, vault.settings);
       const rPct = FSRS.currentRetrievabilityPct(card.fsrs, now);
       const remaining = studySession.queue.length - studySession.currentIndex;
+      const progressPct = studySession.queue.length > 0
+        ? Math.min(100, Math.round((studySession.currentIndex / studySession.queue.length) * 100))
+        : 100;
 
       return `
         <div class="animate-fade-up max-w-2xl mx-auto">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="min-w-0">
               <h2 class="font-bold text-base truncate">${escapeHtml(studySession.title)}</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${remaining} remaining · ${studySession.reviewedCount} done ${studySession.reverseMode ? '· Reverse' : ''}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${remaining} remaining · ${studySession.reviewedCount} reviewed</p>
             </div>
-            <button id="btn-toggle-telemetry" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 ${vault.settings.showTelemetry ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-500'}">
-              FSRS Stats
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-study-reverse" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 ${studySession.reverseMode ? 'bg-sky-600 text-white border-sky-600' : 'text-slate-500'}" title="Toggle Front/Back">
+                Reverse
+              </button>
+              <button id="btn-toggle-telemetry" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 ${vault.settings.showTelemetry ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-500'}">
+                FSRS Stats
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
+            <div class="h-full bg-sky-500 transition-all duration-300" style="width: ${progressPct}%"></div>
           </div>
 
           ${vault.settings.showTelemetry ? `
@@ -1354,14 +1477,14 @@
 
           <!-- Flashcard Surface -->
           <div id="study-card-surface" class="cursor-pointer select-none min-h-[280px] sm:min-h-[320px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm flex flex-col items-center justify-center text-center transition-all hover:border-sky-300 dark:hover:border-sky-700">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold mb-4 ${promptScript.badgeCls}">${promptScript.label}</span>
-            <div dir="${promptScript.dir}" class="${promptScript.cls} font-semibold text-slate-900 dark:text-white w-full break-words">
+            ${card.language ? `<div class="mb-4">${renderLanguagePill(card.language, 'md')}</div>` : ''}
+            <div dir="${promptTypo.dir}" class="${promptTypo.cls} font-semibold text-slate-900 dark:text-white w-full break-words">
               ${escapeHtml(promptText)}
             </div>
 
             ${studySession.flipped ? `
               <div class="w-full border-t border-slate-200 dark:border-slate-800 my-6"></div>
-              <div dir="${answerScript.dir}" class="${answerScript.cls} text-slate-800 dark:text-slate-100 w-full break-words">
+              <div dir="${answerTypo.dir}" class="${answerTypo.cls} text-slate-800 dark:text-slate-100 w-full break-words">
                 ${escapeHtml(answerText)}
               </div>
               ${card.notes ? `
@@ -1419,9 +1542,11 @@
         if (parts.length >= 2) {
           const front = normalizeText(parts[0]);
           const back = normalizeText(parts[1]);
-          const notes = parts.length >= 3 ? normalizeText(parts.slice(2).join(' ')) : '';
+          const colLang = parts.length >= 3 ? normalizeText(parts[2]) : '';
+          const notes = parts.length >= 4 ? normalizeText(parts.slice(3).join(' ')) : '';
+          const language = colLang || normalizeText(importState.language);
           if (front && back) {
-            parsed.push({ front, back, notes, script: detectScript(front) });
+            parsed.push({ front, back, language, notes });
           }
         }
       }
@@ -1431,14 +1556,17 @@
     function renderImportView() {
       const decks = activeDecks();
       const folders = activeFolders();
-      if (!importState.targetDeckId && decks.length > 0) importState.targetDeckId = decks[0].id;
+      if (!importState.targetDeckId && decks.length > 0) {
+        importState.targetDeckId = decks[0].id;
+        if (!importState.language) importState.language = decks[0].language || '';
+      }
       const parsed = parseImportText();
 
       return `
         <div class="animate-fade-up space-y-6">
           <div>
             <h2 class="text-2xl font-bold tracking-tight">Import &amp; Export</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Quizlet-compatible tab-delimited (TSV) importer with automatic Unicode NFC normalization &amp; script detection.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Quizlet-compatible tab-delimited (TSV) importer with Language tagging and automatic Unicode NFC &amp; RTL rendering.</p>
           </div>
 
           <!-- Import Card -->
@@ -1451,7 +1579,7 @@
               </label>
             </div>
 
-            <textarea id="import-textarea" rows="6" placeholder="Paste Quizlet export here:&#10;अग्निः&#9;fire&#9;agníḥ (m.)&#10;كِتَابٌ&#9;book&#9;kitābun&#10;ἀλήθεια&#9;truth&#9;alētheia" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">${escapeHtml(importState.rawText)}</textarea>
+            <textarea id="import-textarea" rows="6" placeholder="Paste Quizlet export (Front[TAB]Back or Front[TAB]Back[TAB]Language):&#10;avoir la flemme&#9;to feel lazy&#9;French&#10;كِتَابٌ&#9;book&#9;Quranic Arabic&#10;अग्निः&#9;fire&#9;Vedic Sanskrit" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">${escapeHtml(importState.rawText)}</textarea>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -1461,6 +1589,7 @@
                     <option value="	" ${importState.fieldDelimiter === '\t' ? 'selected' : ''}>Tab (Quizlet default)</option>
                     <option value="," ${importState.fieldDelimiter === ',' ? 'selected' : ''}>Comma (,)</option>
                     <option value=";" ${importState.fieldDelimiter === ';' ? 'selected' : ''}>Semicolon (;)</option>
+                    <option value="|" ${importState.fieldDelimiter === '|' ? 'selected' : ''}>Pipe (|)</option>
                     <option value="custom" ${importState.fieldDelimiter === 'custom' ? 'selected' : ''}>Custom</option>
                   </select>
                   ${importState.fieldDelimiter === 'custom' ? `<input id="import-custom-delim" type="text" value="${escapeHtml(importState.customFieldDelimiter)}" class="w-20 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />` : ''}
@@ -1479,8 +1608,8 @@
               </div>
             </div>
 
-            <!-- Destination -->
-            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Destination & Language -->
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-500 mb-1">Destination</label>
                 <select id="import-target-mode" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
@@ -1510,9 +1639,13 @@
                   </div>
                 </div>
               `}
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Default Language (Preset or Custom)</label>
+                <input id="import-language" list="language-presets" type="text" value="${escapeHtml(importState.language)}" placeholder="e.g., French" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+              </div>
             </div>
 
-            <!-- Live Preview -->
+            <!-- Live Preview (Front, Back, Language — NO Script column) -->
             <div class="pt-2">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold text-slate-500">Live Preview (${parsed.length} valid cards)</span>
@@ -1525,21 +1658,23 @@
                   <table class="w-full text-left text-xs">
                     <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 sticky top-0">
                       <tr>
-                        <th class="p-2.5">Script</th>
                         <th class="p-2.5">Front</th>
                         <th class="p-2.5">Back</th>
-                        <th class="p-2.5">Notes</th>
+                        <th class="p-2.5">Language</th>
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                      ${parsed.slice(0, 50).map(p => `
-                        <tr>
-                          <td class="p-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${p.script.badgeCls}">${p.script.label}</span></td>
-                          <td dir="${p.script.dir}" class="p-2.5 font-medium">${escapeHtml(p.front)}</td>
-                          <td class="p-2.5">${escapeHtml(p.back)}</td>
-                          <td class="p-2.5 text-slate-400">${escapeHtml(p.notes)}</td>
-                        </tr>
-                      `).join('')}
+                      ${parsed.slice(0, 50).map(p => {
+                        const tFront = getTypography(p.front);
+                        const tBack = getTypography(p.back);
+                        return `
+                          <tr>
+                            <td dir="${tFront.dir}" class="p-2.5 font-medium">${escapeHtml(p.front)}</td>
+                            <td dir="${tBack.dir}" class="p-2.5">${escapeHtml(p.back)}</td>
+                            <td class="p-2.5 whitespace-nowrap">${p.language ? renderLanguagePill(p.language, 'sm') : '<span class="text-slate-400">—</span>'}</td>
+                          </tr>
+                        `;
+                      }).join('')}
                     </tbody>
                   </table>
                 </div>
@@ -1555,8 +1690,8 @@
                 ${decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('')}
               </select>
               <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-                <input id="export-include-notes" type="checkbox" checked class="rounded text-sky-600" />
-                Include Notes column
+                <input id="export-include-lang" type="checkbox" checked class="rounded text-sky-600" />
+                Include Language column
               </label>
               <button id="btn-export-tsv" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-500 text-white text-xs font-semibold">Download .tsv</button>
             </div>
@@ -1715,8 +1850,7 @@
           if (!f) return;
           showConfirmModal('Delete Folder?', `Delete "${f.name}"? Decks inside will be moved to Unfiled.`, 'Delete', async () => {
             const t = nowMs();
-            f.deleted = true;
-            f.updatedAt = t;
+            f.deleted = true; f.updatedAt = t;
             vault.decks.forEach(d => { if (d.folderId === f.id) { d.folderId = null; d.updatedAt = t; } });
             vault.folders.forEach(cf => { if (cf.parentId === f.id) { cf.parentId = null; cf.updatedAt = t; } });
             await persistVault();
@@ -1729,6 +1863,7 @@
         el.onclick = () => {
           activeDeckId = el.dataset.openDeck;
           deckSearchQuery = '';
+          deckLanguageFilter = '';
           currentView = 'deck-detail';
           render();
         };
@@ -1748,8 +1883,7 @@
           if (!d) return;
           showConfirmModal('Delete Deck?', `Delete "${d.name}" and all its cards?`, 'Delete', async () => {
             const t = nowMs();
-            d.deleted = true;
-            d.updatedAt = t;
+            d.deleted = true; d.updatedAt = t;
             vault.cards.forEach(c => { if (c.deckId === d.id) { c.deleted = true; c.updatedAt = t; } });
             await persistVault();
             render();
@@ -1777,6 +1911,11 @@
         const el = document.getElementById('deck-search-input');
         if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
       };
+      const langFilter = document.getElementById('deck-lang-filter');
+      if (langFilter) langFilter.onchange = (e) => {
+        deckLanguageFilter = e.target.value;
+        render();
+      };
       document.querySelectorAll('[data-edit-card]').forEach(el => {
         el.onclick = () => {
           const c = activeCards().find(x => x.id === el.dataset.editCard);
@@ -1788,8 +1927,7 @@
           const c = activeCards().find(x => x.id === el.dataset.deleteCard);
           if (!c) return;
           showConfirmModal('Delete Card?', 'Remove this flashcard permanently?', 'Delete', async () => {
-            c.deleted = true;
-            c.updatedAt = nowMs();
+            c.deleted = true; c.updatedAt = nowMs();
             await persistVault();
             render();
             showToast('Card deleted.', 'info');
@@ -1807,6 +1945,12 @@
       document.querySelectorAll('[data-rate]').forEach(el => {
         el.onclick = () => rateCurrentCard(Number(el.dataset.rate));
       });
+      const btnStudyRev = document.getElementById('btn-study-reverse');
+      if (btnStudyRev) btnStudyRev.onclick = () => {
+        studySession.reverseMode = !studySession.reverseMode;
+        studySession.flipped = false;
+        render();
+      };
       const btnToggleTel = document.getElementById('btn-toggle-telemetry');
       if (btnToggleTel) btnToggleTel.onclick = async () => {
         vault.settings.showTelemetry = !vault.settings.showTelemetry;
@@ -1843,11 +1987,23 @@
       const impMode = document.getElementById('import-target-mode');
       if (impMode) impMode.onchange = (e) => { importState.targetMode = e.target.value; render(); };
       const impTargetDeck = document.getElementById('import-target-deck');
-      if (impTargetDeck) impTargetDeck.onchange = (e) => { importState.targetDeckId = e.target.value; };
+      if (impTargetDeck) impTargetDeck.onchange = (e) => {
+        importState.targetDeckId = e.target.value;
+        const d = activeDecks().find(x => x.id === importState.targetDeckId);
+        if (d) importState.language = d.language || '';
+        render();
+      };
       const impNewName = document.getElementById('import-new-deck-name');
       if (impNewName) impNewName.oninput = (e) => { importState.newDeckName = e.target.value; };
       const impNewFolder = document.getElementById('import-new-deck-folder');
       if (impNewFolder) impNewFolder.onchange = (e) => { importState.newDeckFolderId = e.target.value; };
+      const impLang = document.getElementById('import-language');
+      if (impLang) impLang.oninput = (e) => {
+        importState.language = e.target.value;
+        render();
+        const el = document.getElementById('import-language');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      };
 
       const btnRunImport = document.getElementById('btn-run-import');
       if (btnRunImport) btnRunImport.onclick = async () => {
@@ -1858,12 +2014,21 @@
           const name = normalizeText(importState.newDeckName);
           if (!name) return showToast('Enter a name for the new deck.', 'error');
           const t = nowMs();
-          const newDeck = { id: uid(), folderId: importState.newDeckFolderId || null, name, reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+          const newDeck = {
+            id: uid(),
+            folderId: importState.newDeckFolderId || null,
+            name,
+            language: normalizeText(importState.language),
+            reverseMode: false,
+            createdAt: t,
+            updatedAt: t,
+            deleted: false
+          };
           vault.decks.push(newDeck);
           deckId = newDeck.id;
         }
         for (const p of parsed) {
-          vault.cards.push(createEmptyCard(deckId, p.front, p.back, p.notes));
+          vault.cards.push(createEmptyCard(deckId, p.front, p.back, p.language, p.notes));
         }
         await persistVault();
         importState.rawText = '';
@@ -1877,11 +2042,11 @@
       const btnExportTsv = document.getElementById('btn-export-tsv');
       if (btnExportTsv) btnExportTsv.onclick = () => {
         const deckId = document.getElementById('export-deck-select').value;
-        const includeNotes = document.getElementById('export-include-notes').checked;
+        const includeLang = document.getElementById('export-include-lang').checked;
         const deck = activeDecks().find(d => d.id === deckId);
         if (!deck) return;
         const cards = activeCards().filter(c => c.deckId === deckId);
-        const lines = cards.map(c => includeNotes && c.notes ? `${c.front}\t${c.back}\t${c.notes}` : `${c.front}\t${c.back}`);
+        const lines = cards.map(c => includeLang && c.language ? `${c.front}\t${c.back}\t${c.language}` : `${c.front}\t${c.back}`);
         const blob = new Blob([lines.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1990,7 +2155,6 @@
     window.addEventListener('online', updateNetworkUI);
     window.addEventListener('offline', updateNetworkUI);
 
-    // Keyboard shortcuts for Study view
     window.addEventListener('keydown', (e) => {
       if (currentView !== 'study') return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
@@ -2006,11 +2170,9 @@
       }
     });
 
-    // Bootstrap app
     (async function init() {
       updateNetworkUI();
 
-      // Request persistent storage for iOS Safari / desktop browsers
       if (navigator.storage && navigator.storage.persist) {
         try {
           const persisted = await navigator.storage.persist();
@@ -2024,13 +2186,16 @@
 
       const loaded = await StorageEngine.loadVault();
       if (loaded) {
-        vault = loaded;
+        const migrated = migrateVault(loaded);
+        vault = migrated.vault;
+        if (migrated.changed) await persistVault();
       } else {
         vault = createSampleVault();
         await persistVault();
       }
 
-      applyTheme(vault.settings.theme || 'light');
+      refreshLanguageDatalist();
+      applyTheme(vault.settings.theme || 'dark');
       render();
     })();
   </script>
