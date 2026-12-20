@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lexicon FSRS" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <title>Lexicon FSRS — Multi-Script Spaced Repetition</title>
+
+  <!-- Inline SVG App Icon for iOS Home Screen -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M45 55h90v18H45zm0 32h70v18H45zm0 32h50v18H45z' fill='%2338bdf8'/%3E%3Ccircle cx='132' cy='125' r='16' fill='%23fbbf24'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts for Scholarly Multi-Script Typography (with graceful offline system fallbacks) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Frank+Ruhl+Libre:wght@400;500;700&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Identity Services (Client-Side OAuth 2.0 for Google Drive Sync) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    html, body {
+      height: 100%;
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .safe-top { padding-top: max(0.75rem, var(--sat)); }
+    .safe-bottom { padding-bottom: max(0.5rem, var(--sab)); }
+
+    /* Multi-script scholarly typography rules */
+    .script-arabic {
+      font-family: 'Amiri', 'Geeza Pro', 'Arabic Typesetting', serif;
+      font-size: 2.25rem;
+      line-height: 2.15;
+      letter-spacing: 0;
+    }
+    .script-arabic-sm {
+      font-family: 'Amiri', 'Geeza Pro', 'Arabic Typesetting', serif;
+      font-size: 1.45rem;
+      line-height: 2.0;
+    }
+
+    .script-hebrew {
+      font-family: 'Frank Ruhl Libre', 'SBL Hebrew', 'Times New Roman', serif;
+      font-size: 2.25rem;
+      line-height: 2.0;
+      letter-spacing: 0;
+    }
+    .script-hebrew-sm {
+      font-family: 'Frank Ruhl Libre', 'SBL Hebrew', 'Times New Roman', serif;
+      font-size: 1.45rem;
+      line-height: 1.9;
+    }
+
+    .script-devanagari {
+      font-family: 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', serif;
+      font-size: 2.1rem;
+      line-height: 1.9;
+    }
+    .script-devanagari-sm {
+      font-family: 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', serif;
+      font-size: 1.3rem;
+      line-height: 1.85;
+    }
+
+    .script-greek {
+      font-family: 'Gentium Plus', 'Times New Roman', serif;
+      font-size: 2.0rem;
+      line-height: 1.7;
+    }
+    .script-greek-sm {
+      font-family: 'Gentium Plus', 'Times New Roman', serif;
+      font-size: 1.25rem;
+      line-height: 1.6;
+    }
+
+    .script-latin {
+      font-family: 'Gentium Plus', 'Inter', Georgia, serif;
+      font-size: 1.75rem;
+      line-height: 1.5;
+    }
+    .script-latin-sm {
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    /* Subtle fade-in animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.18s ease-out forwards;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans selection:bg-sky-500/20">
+
+  <!-- App Shell -->
+  <div id="app" class="flex h-full w-full overflow-hidden">
+
+    <!-- Desktop Sidebar -->
+    <aside id="desktop-sidebar" class="hidden md:flex md:flex-col w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 transition-all duration-200">
+      <div class="p-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-sky-500 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+            Lx
+          </div>
+          <div>
+            <h1 class="font-bold text-sm tracking-tight leading-none">Lexicon FSRS</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Offline Spaced Repetition</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1">
+        <button data-nav="decks" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+          <span>Decks &amp; Folders</span>
+        </button>
+        <button data-nav="study" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Study</span>
+        </button>
+        <button data-nav="import" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+          <span>Import / Export</span>
+        </button>
+        <button data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Sync &amp; Settings</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span id="sidebar-network-badge" class="inline-flex items-center gap-1.5 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
+        </span>
+        <button id="sidebar-theme-btn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle theme">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0 h-full">
+      <!-- Mobile Header -->
+      <header class="md:hidden safe-top px-4 pb-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between shrink-0 z-10">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-sky-500 text-white flex items-center justify-center font-bold text-xs">Lx</div>
+          <span id="mobile-header-title" class="font-bold text-base tracking-tight">Lexicon FSRS</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="mobile-network-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500" title="Online"></span>
+          <button id="mobile-theme-btn" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Toggle Theme">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable View Container -->
+      <main id="main-view" class="flex-1 overflow-y-auto px-4 py-5 md:px-8 md:py-7 pb-24 md:pb-10 max-w-5xl w-full mx-auto">
+        <!-- Rendered dynamically by JS -->
+      </main>
+
+      <!-- Mobile Bottom Navigation -->
+      <nav class="md:hidden safe-bottom fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 flex items-center justify-around px-2 pt-1.5 z-20">
+        <button data-nav="decks" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+          <span>Decks</span>
+        </button>
+        <button data-nav="study" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Study</span>
+        </button>
+        <button data-nav="import" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+          <span>Import</span>
+        </button>
+        <button data-nav="settings" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div id="modal-box" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-fade-up">
+      <!-- Dynamic modal content -->
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. UTILITIES, UNICODE NORMALIZATION & MULTI-SCRIPT DETECTION
+     *************************************************************************/
+    const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9));
+    const nowMs = () => Date.now();
+    const normalizeText = (str) => (str || '').normalize('NFC').trim();
+    const escapeHtml = (str) => String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    /**
+     * Detects primary Unicode script in a string and returns direction,
+     * typography CSS classes, and badge metadata.
+     */
+    function detectScript(text) {
+      const s = normalizeText(text);
+      if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(s)) {
+        return { id: 'arabic', label: 'Arabic RTL', dir: 'rtl', cls: 'script-arabic', smCls: 'script-arabic-sm', badgeCls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' };
+      }
+      if (/[\u0590-\u05FF]/.test(s)) {
+        return { id: 'hebrew', label: 'Hebrew RTL', dir: 'rtl', cls: 'script-hebrew', smCls: 'script-hebrew-sm', badgeCls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300' };
+      }
+      if (/[\u0900-\u097F]/.test(s)) {
+        return { id: 'devanagari', label: 'Devanagari', dir: 'ltr', cls: 'script-devanagari', smCls: 'script-devanagari-sm', badgeCls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' };
+      }
+      if (/[\u0370-\u03FF\u1F00-\u1FFF]/.test(s)) {
+        return { id: 'greek', label: 'Greek', dir: 'ltr', cls: 'script-greek', smCls: 'script-greek-sm', badgeCls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300' };
+      }
+      return { id: 'latin', label: 'Latin', dir: 'ltr', cls: 'script-latin', smCls: 'script-latin-sm', badgeCls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' };
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium animate-fade-up ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    /*************************************************************************
+     * 2. FSRS SPACED REPETITION ENGINE (DSR MODEL — PURE JS)
+     *************************************************************************/
+    const FSRS = (() => {
+      // Standard FSRS-4.5 default parameters (17 weights)
+      const W = [
+        0.4872, 1.4003, 3.7145, 13.8206,
+        5.1618, 1.2298, 0.8975, 0.031,
+        1.6474, 0.1367, 1.0461, 2.1072,
+        0.0793, 0.3246, 1.587, 0.2272, 2.8755
+      ];
+      const DECAY = -0.5;
+      const FACTOR = 19 / 81; // Ensures R(S, S) = 0.9
+      const DAY_MS = 86400000;
+      const MIN_MS = 60000;
+
+      const STATE_LABELS = ['New', 'Learning', 'Review', 'Relearning'];
+
+      function clamp(val, min, max) {
+        return Math.min(Math.max(val, min), max);
+      }
+
+      // Retrievability R(t, S) where t is elapsed days
+      function retrievability(elapsedDays, stability) {
+        if (!stability || stability <= 0) return 0;
+        return Math.pow(1 + FACTOR * (Math.max(0, elapsedDays) / stability), DECAY);
+      }
+
+      // Optimal interval in days for a given stability and desired retention
+      function nextIntervalDays(stability, desiredRetention, maxInterval) {
+        const ivl = (stability / FACTOR) * (Math.pow(desiredRetention, 1 / DECAY) - 1);
+        return clamp(Math.round(ivl), 1, maxInterval || 36500);
+      }
+
+      function initStability(rating) {
+        return Math.max(0.1, W[rating - 1]);
+      }
+
+      function initDifficulty(rating) {
+        return clamp(W[4] - (rating - 3) * W[5], 1, 10);
+      }
+
+      function nextDifficulty(d, rating) {
+        const nextD = d - W[6] * (rating - 3);
+        const meanReverted = W[7] * initDifficulty(3) + (1 - W[7]) * nextD;
+        return clamp(meanReverted, 1, 10);
+      }
+
+      function nextRecallStability(d, s, r, rating) {
+        const hardPenalty = rating === 2 ? W[15] : 1;
+        const easyBonus = rating === 4 ? W[16] : 1;
+        const factor = Math.exp(W[8]) *
+          (11 - d) *
+          Math.pow(s, -W[9]) *
+          (Math.exp((1 - r) * W[10]) - 1) *
+          hardPenalty *
+          easyBonus;
+        return Math.max(0.1, s * (1 + factor));
+      }
+
+      function nextForgetStability(d, s, r) {
+        const sNew = W[11] *
+          Math.pow(d, -W[12]) *
+          (Math.pow(s + 1, W[13]) - 1) *
+          Math.exp((1 - r) * W[14]);
+        return clamp(sNew, 0.1, s);
+      }
+
+      function formatIntervalMs(ms) {
+        const mins = Math.round(ms / MIN_MS);
+        if (mins < 60) return `${Math.max(1, mins)}m`;
+        const hours = Math.round(mins / 60);
+        if (hours < 24) return `${hours}h`;
+        const days = Math.round(ms / DAY_MS);
+        if (days < 30) return `${days}d`;
+        if (days < 365) return `${(days / 30).toFixed(1).replace(/\.0$/, '')}mo`;
+        return `${(days / 365).toFixed(1).replace(/\.0$/, '')}y`;
+      }
+
+      /**
+       * Computes the next FSRS state for a card given rating (1=Again, 2=Hard, 3=Good, 4=Easy).
+       */
+      function schedule(cardFsrs, rating, now, settings) {
+        const desiredRetention = settings.desiredRetention || 0.90;
+        const maxInterval = settings.maxInterval || 36500;
+        const f = { ...cardFsrs };
+        const elapsedDays = f.lastReview ? Math.max(0, (now - f.lastReview) / DAY_MS) : 0;
+
+        let newState = f.state;
+        let newS = f.stability;
+        let newD = f.difficulty;
+        let newReps = (f.reps || 0) + 1;
+        let newLapses = f.lapses || 0;
+        let intervalMs = 0;
+
+        if (f.state === 0) {
+          // New card
+          newS = initStability(rating);
+          newD = initDifficulty(rating);
+          if (rating === 1) {
+            newState = 1; // Learning
+            intervalMs = 1 * MIN_MS;
+          } else if (rating === 2) {
+            newState = 1; // Learning
+            intervalMs = 6 * MIN_MS;
+          } else if (rating === 3) {
+            newState = 1; // Learning
+            intervalMs = 10 * MIN_MS;
+          } else {
+            newState = 2; // Review
+            const days = Math.max(1, nextIntervalDays(newS, desiredRetention, maxInterval));
+            intervalMs = days * DAY_MS;
+          }
+        } else if (f.state === 1 || f.state === 3) {
+          // Learning or Relearning
+          const r = retrievability(elapsedDays, Math.max(0.1, f.stability));
+          newD = nextDifficulty(f.difficulty || initDifficulty(3), rating);
+          if (rating === 1) {
+            newState = f.state;
+            newS = Math.max(0.1, f.stability * 0.7);
+            intervalMs = 1 * MIN_MS;
+          } else if (rating === 2) {
+            newState = f.state;
+            newS = Math.max(0.2, f.stability);
+            intervalMs = 10 * MIN_MS;
+          } else if (rating === 3) {
+            newState = 2; // Graduate to Review
+            newS = Math.max(0.5, f.stability);
+            const days = nextIntervalDays(newS, desiredRetention, maxInterval);
+            intervalMs = days * DAY_MS;
+          } else {
+            newState = 2; // Easy graduate
+            newS = nextRecallStability(newD, Math.max(0.5, f.stability), r, 4);
+            const days = Math.max(2, nextIntervalDays(newS, desiredRetention, maxInterval));
+            intervalMs = days * DAY_MS;
+          }
+        } else {
+          // Review state (2)
+          const r = retrievability(elapsedDays, f.stability);
+          newD = nextDifficulty(f.difficulty, rating);
+          if (rating === 1) {
+            newLapses += 1;
+            newState = 3; // Relearning
+            newS = nextForgetStability(newD, f.stability, r);
+            intervalMs = 10 * MIN_MS;
+          } else {
+            newState = 2;
+            newS = nextRecallStability(newD, f.stability, r, rating);
+            let days = nextIntervalDays(newS, desiredRetention, maxInterval);
+            if (rating === 2) days = Math.max(1, Math.min(days, Math.round(f.stability * 1.2) || 1));
+            if (rating === 4) days = Math.max(days + 1, Math.round(days * 1.15));
+            days = clamp(days, 1, maxInterval);
+            intervalMs = days * DAY_MS;
+          }
+        }
+
+        return {
+          fsrs: {
+            state: newState,
+            stability: Number(newS.toFixed(4)),
+            difficulty: Number(newD.toFixed(4)),
+            reps: newReps,
+            lapses: newLapses,
+            due: now + intervalMs,
+            lastReview: now
+          },
+          intervalLabel: formatIntervalMs(intervalMs)
+        };
+      }
+
+      function previewAll(cardFsrs, now, settings) {
+        return {
+          1: schedule(cardFsrs, 1, now, settings),
+          2: schedule(cardFsrs, 2, now, settings),
+          3: schedule(cardFsrs, 3, now, settings),
+          4: schedule(cardFsrs, 4, now, settings)
+        };
+      }
+
+      function currentRetrievabilityPct(cardFsrs, now) {
+        if (cardFsrs.state === 0 || !cardFsrs.lastReview) return 100;
+        const elapsedDays = Math.max(0, (now - cardFsrs.lastReview) / DAY_MS);
+        return Math.round(retrievability(elapsedDays, cardFsrs.stability) * 100);
+      }
+
+      return { schedule, previewAll, currentRetrievabilityPct, STATE_LABELS };
+    })();
+
+    /*************************************************************************
+     * 3. INDEXEDDB STORAGE ENGINE (LexiconFSRS) + LOCALSTORAGE FALLBACK
+     *************************************************************************/
+    const StorageEngine = (() => {
+      const DB_NAME = 'LexiconFSRS';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'vault_store';
+      const VAULT_KEY = 'primary_vault';
+      const LS_KEY = 'lexicon_fsrs_backup_v1';
+      let dbInstance = null;
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (dbInstance) return resolve(dbInstance);
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = (e) => {
+            dbInstance = e.target.result;
+            resolve(dbInstance);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function loadVault() {
+        try {
+          const db = await openDB();
+          const data = await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(VAULT_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          if (data) return data;
+        } catch (err) {
+          console.warn('IndexedDB load failed, falling back to localStorage:', err);
+        }
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      async function saveVault(vault) {
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(vault));
+        } catch (e) {
+          console.warn('localStorage backup warning:', e);
+        }
+        try {
+          const db = await openDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(vault, VAULT_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (err) {
+          console.warn('IndexedDB save failed (saved in localStorage):', err);
+        }
+      }
+
+      return { loadVault, saveVault };
+    })();
+
+    /*************************************************************************
+     * 4. SAMPLE MULTI-SCRIPT DATA GENERATOR
+     *************************************************************************/
+    function createEmptyCard(deckId, front, back, notes = '') {
+      const t = nowMs();
+      return {
+        id: uid(),
+        deckId,
+        front: normalizeText(front),
+        back: normalizeText(back),
+        notes: normalizeText(notes),
+        fsrs: {
+          state: 0,
+          stability: 0,
+          difficulty: 0,
+          reps: 0,
+          lapses: 0,
+          due: t,
+          lastReview: null
+        },
+        createdAt: t,
+        updatedAt: t,
+        deleted: false
+      };
+    }
+
+    function createSampleVault() {
+      const t = nowMs();
+      const fClassical = { id: 'f-classical', name: 'Classical & Ancient', parentId: null, createdAt: t, updatedAt: t, deleted: false };
+      const fSemitic = { id: 'f-semitic', name: 'Semitic', parentId: null, createdAt: t, updatedAt: t, deleted: false };
+
+      const dSanskrit = { id: 'd-sanskrit', folderId: fClassical.id, name: 'Vedic Sanskrit', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+      const dGreek = { id: 'd-greek', folderId: fClassical.id, name: 'Koine Greek', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+      const dLatin = { id: 'd-latin', folderId: fClassical.id, name: 'Classical Latin', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+      const dArabic = { id: 'd-arabic', folderId: fSemitic.id, name: 'Quranic Arabic', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+      const dHebrew = { id: 'd-hebrew', folderId: fSemitic.id, name: 'Biblical Hebrew', reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+
+      const cards = [
+        // Vedic Sanskrit
+        createEmptyCard(dSanskrit.id, 'अग्निः', 'fire; sacrificial fire, Agni', 'agníḥ (m. nom. sg., i-stem) — RV 1.1.1: agním īḷe puróhitam'),
+        createEmptyCard(dSanskrit.id, 'ऋतम्', 'cosmic order, truth, sacred law', 'ṛtám (n. nom. sg., a-stem) — from √ṛ (to go, fit together)'),
+        createEmptyCard(dSanskrit.id, 'धर्मः', 'law, duty, upholding order', 'dhármaḥ (m. nom. sg.) — from √dhṛ (to hold, sustain)'),
+        createEmptyCard(dSanskrit.id, 'वाक्', 'speech, sacred word, voice', 'vāk (f. nom. sg., root noun from √vac)'),
+        // Koine Greek
+        createEmptyCard(dGreek.id, 'ἀλήθεια', 'truth, reality, unconcealedness', 'alētheia (f., ἀλήθεια, -ας) — α-privative + λήθη'),
+        createEmptyCard(dGreek.id, 'λόγος', 'word, reason, account, principle', 'lógos (m., λόγος, -ου) — cf. λέγω'),
+        createEmptyCard(dGreek.id, 'μετάνοια', 'repentance, change of mind', 'metánoia (f., μετάνοια, -ας) — μετά + νοῦς'),
+        // Classical Latin
+        createEmptyCard(dLatin.id, 'ratiō', 'reason, calculation, account', 'ratiō, ratiōnis (f., 3rd decl.)'),
+        createEmptyCard(dLatin.id, 'virtūs', 'courage, excellence, moral strength', 'virtūs, virtūtis (f., 3rd decl.) — from vir'),
+        // Quranic Arabic
+        createEmptyCard(dArabic.id, 'كِتَابٌ', 'book, scripture, decree', 'kitābun (root: ك-ت-ب) — pl. كُتُبٌ'),
+        createEmptyCard(dArabic.id, 'عِلْمٌ', 'knowledge, understanding, science', 'ʿilmun (root: ع-ل-م) — verbal noun (maṣdar)'),
+        createEmptyCard(dArabic.id, 'حِكْمَةٌ', 'wisdom, sound judgment', 'ḥikmatun (root: ح-ك-م)'),
+        // Biblical Hebrew
+        createEmptyCard(dHebrew.id, 'בְּרֵאשִׁית', 'in the beginning', 'bə·rē·šîṯ (prep. בְּ + noun רֵאשִׁית) — Gen 1:1'),
+        createEmptyCard(dHebrew.id, 'חָכְמָה', 'wisdom, skill, insight', 'ḥoḵ·māh (f. sg., root ח-כ-ם)'),
+        createEmptyCard(dHebrew.id, 'שָׁלוֹם', 'peace, wholeness, completeness', 'šā·lôm (m. sg., root ש-ל-ם)')
+      ];
+
+      return {
+        version: 1,
+        settings: {
+          desiredRetention: 0.90,
+          maxInterval: 36500,
+          theme: 'light',
+          showTelemetry: true,
+          googleClientId: '',
+          lastSyncAt: null
+        },
+        folders: [fClassical, fSemitic],
+        decks: [dSanskrit, dGreek, dLatin, dArabic, dHebrew],
+        cards
+      };
+    }
+
+    /*************************************************************************
+     * 5. APPLICATION STATE & HELPER QUERIES
+     *************************************************************************/
+    let vault = null;
+    let currentView = 'decks'; // 'decks' | 'deck-detail' | 'study' | 'import' | 'settings'
+    let activeDeckId = null;
+    let collapsedFolders = new Set();
+    let persistenceStatus = 'Checking...';
+    let driveAccessToken = null;
+    let driveTokenClient = null;
+
+    // Study session state
+    let studySession = {
+      title: '',
+      queue: [],
+      currentIndex: 0,
+      flipped: false,
+      reverseMode: false,
+      reviewedCount: 0,
+      sourceType: null, // 'deck' | 'folder'
+      sourceId: null
+    };
+
+    // Import view state
+    let importState = {
+      rawText: '',
+      fieldDelimiter: '\t',
+      customFieldDelimiter: '|',
+      cardSeparator: '\n',
+      customCardSeparator: '---',
+      targetMode: 'existing', // 'existing' | 'new'
+      targetDeckId: '',
+      newDeckName: '',
+      newDeckFolderId: ''
+    };
+
+    function activeFolders() { return vault.folders.filter(f => !f.deleted); }
+    function activeDecks() { return vault.decks.filter(d => !d.deleted); }
+    function activeCards() { return vault.cards.filter(c => !c.deleted); }
+
+    function getDeckStats(deckId) {
+      const now = nowMs();
+      const cards = activeCards().filter(c => c.deckId === deckId);
+      let due = 0, newCount = 0;
+      for (const c of cards) {
+        if (c.fsrs.state === 0) {
+          newCount++;
+          due++;
+        } else if (c.fsrs.due <= now) {
+          due++;
+        }
+      }
+      return { due, newCount, total: cards.length };
+    }
+
+    function getDescendantFolderIds(folderId) {
+      const ids = [folderId];
+      const children = activeFolders().filter(f => f.parentId === folderId);
+      for (const child of children) {
+        ids.push(...getDescendantFolderIds(child.id));
+      }
+      return ids;
+    }
+
+    function getFolderStats(folderId) {
+      const folderIds = new Set(getDescendantFolderIds(folderId));
+      const decks = activeDecks().filter(d => folderIds.has(d.folderId));
+      let due = 0, newCount = 0, total = 0;
+      for (const d of decks) {
+        const s = getDeckStats(d.id);
+        due += s.due;
+        newCount += s.newCount;
+        total += s.total;
+      }
+      return { due, newCount, total };
+    }
+
+    async function persistVault() {
+      await StorageEngine.saveVault(vault);
+    }
+
+    /*************************************************************************
+     * 6. GOOGLE DRIVE SYNC & SMART MERGE ENGINE
+     *************************************************************************/
+    const DRIVE_FILE_NAME = 'lexicon-fsrs-vault.json';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+    function smartMergeArrays(localArr, remoteArr) {
+      const map = new Map();
+      for (const item of localArr) map.set(item.id, item);
+      for (const rItem of remoteArr) {
+        const lItem = map.get(rItem.id);
+        if (!lItem || (rItem.updatedAt || 0) > (lItem.updatedAt || 0)) {
+          map.set(rItem.id, rItem);
+        }
+      }
+      return Array.from(map.values());
+    }
+
+    function mergeVaults(localV, remoteV) {
+      return {
+        version: Math.max(localV.version || 1, remoteV.version || 1),
+        settings: {
+          ...remoteV.settings,
+          ...localV.settings, // keep local device theme & clientId
+          lastSyncAt: nowMs()
+        },
+        folders: smartMergeArrays(localV.folders || [], remoteV.folders || []),
+        decks: smartMergeArrays(localV.decks || [], remoteV.decks || []),
+        cards: smartMergeArrays(localV.cards || [], remoteV.cards || [])
+      };
+    }
+
+    async function driveFindVaultFile(token) {
+      const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error(`Drive search failed (${res.status})`);
+      const data = await res.json();
+      return data.files && data.files.length > 0 ? data.files[0] : null;
+    }
+
+    async function driveDownloadVault(token, fileId) {
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error(`Drive download failed (${res.status})`);
+      return await res.json();
+    }
+
+    async function driveUploadVault(token, dataObj, existingFileId) {
+      const metadata = { name: DRIVE_FILE_NAME, mimeType: 'application/json' };
+      const boundary = 'lexicon_fsrs_boundary_' + Date.now();
+      const body =
+        `--${boundary}\r\n` +
+        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\n` +
+        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify(dataObj)}\r\n` +
+        `--${boundary}--`;
+
+      const url = existingFileId
+        ? `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart`
+        : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+
+      const res = await fetch(url, {
+        method: existingFileId ? 'PATCH' : 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`
+        },
+        body
+      });
+      if (!res.ok) throw new Error(`Drive upload failed (${res.status})`);
+      return await res.json();
+    }
+
+    function connectGoogleDrive() {
+      const clientId = (vault.settings.googleClientId || '').trim();
+      if (!clientId) {
+        showToast('Enter your Google OAuth 2.0 Web Client ID first.', 'error');
+        return;
+      }
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        showToast('Google Identity Services script is unavailable offline.', 'error');
+        return;
+      }
+      driveTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: DRIVE_SCOPE,
+        callback: (resp) => {
+          if (resp.error) {
+            showToast(`Google Sign-In error: ${resp.error}`, 'error');
+            return;
+          }
+          driveAccessToken = resp.access_token;
+          showToast('Connected to Google Drive!', 'success');
+          render();
+        }
+      });
+      driveTokenClient.requestAccessToken({ prompt: '' });
+    }
+
+    async function runDriveAction(mode) {
+      if (!navigator.onLine) {
+        showToast('You are currently offline.', 'error');
+        return;
+      }
+      if (!driveAccessToken) {
+        showToast('Please connect to Google Drive first.', 'error');
+        return;
+      }
+      try {
+        showToast('Syncing with Google Drive...', 'info');
+        const file = await driveFindVaultFile(driveAccessToken);
+
+        if (mode === 'push') {
+          vault.settings.lastSyncAt = nowMs();
+          await driveUploadVault(driveAccessToken, vault, file ? file.id : null);
+          await persistVault();
+          showToast('Pushed local vault to Google Drive.', 'success');
+        } else if (mode === 'pull') {
+          if (!file) {
+            showToast('No vault file found in Google Drive yet.', 'error');
+            return;
+          }
+          const remote = await driveDownloadVault(driveAccessToken, file.id);
+          vault = {
+            ...remote,
+            settings: { ...remote.settings, googleClientId: vault.settings.googleClientId, lastSyncAt: nowMs() }
+          };
+          await persistVault();
+          showToast('Pulled vault from Google Drive.', 'success');
+        } else {
+          // Smart Merge
+          if (file) {
+            const remote = await driveDownloadVault(driveAccessToken, file.id);
+            vault = mergeVaults(vault, remote);
+            await driveUploadVault(driveAccessToken, vault, file.id);
+          } else {
+            vault.settings.lastSyncAt = nowMs();
+            await driveUploadVault(driveAccessToken, vault, null);
+          }
+          await persistVault();
+          showToast('Smart Merge sync complete!', 'success');
+        }
+        render();
+      } catch (err) {
+        console.error(err);
+        showToast(`Sync failed: ${err.message}`, 'error');
+      }
+    }
+
+    /*************************************************************************
+     * 7. MODAL SYSTEM (NO alert() OR confirm())
+     *************************************************************************/
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    document.getElementById('modal-root').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-root') closeModal();
+    });
+
+    function showConfirmModal(title, message, confirmLabel, onConfirm) {
+      openModal(`
+        <div class="p-6">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(title)}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">${escapeHtml(message)}</p>
+          <div class="mt-6 flex justify-end gap-2">
+            <button id="m-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cancel</button>
+            <button id="m-confirm" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 text-white hover:bg-rose-700">${escapeHtml(confirmLabel)}</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('m-confirm').onclick = async () => {
+        closeModal();
+        await onConfirm();
+      };
+    }
+
+    function showFolderModal(folder = null) {
+      const isEdit = !!folder;
+      const folderOptions = activeFolders()
+        .filter(f => !folder || !getDescendantFolderIds(folder.id).includes(f.id))
+        .map(f => `<option value="${f.id}" ${folder && folder.parentId === f.id ? 'selected' : ''}>${escapeHtml(f.name)}</option>`)
+        .join('');
+
+      openModal(`
+        <div class="p-6">
+          <h3 class="text-lg font-bold">${isEdit ? 'Rename / Move Folder' : 'New Folder'}</h3>
+          <div class="mt-4 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Folder Name</label>
+              <input id="m-folder-name" type="text" value="${isEdit ? escapeHtml(folder.name) : ''}" placeholder="e.g., Indo-Iranian" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Parent Folder</label>
+              <select id="m-folder-parent" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                <option value="">None (Top Level)</option>
+                ${folderOptions}
+              </select>
+            </div>
+          </div>
+          <div class="mt-6 flex justify-end gap-2">
+            <button id="m-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Cancel</button>
+            <button id="m-save" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 dark:bg-sky-500 text-white">Save</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('m-save').onclick = async () => {
+        const name = normalizeText(document.getElementById('m-folder-name').value);
+        const parentId = document.getElementById('m-folder-parent').value || null;
+        if (!name) return showToast('Folder name is required.', 'error');
+        const t = nowMs();
+        if (isEdit) {
+          folder.name = name;
+          folder.parentId = parentId;
+          folder.updatedAt = t;
+        } else {
+          vault.folders.push({ id: uid(), name, parentId, createdAt: t, updatedAt: t, deleted: false });
+        }
+        await persistVault();
+        closeModal();
+        render();
+        showToast(isEdit ? 'Folder updated.' : 'Folder created.', 'success');
+      };
+    }
+
+    function showDeckModal(deck = null, defaultFolderId = null) {
+      const isEdit = !!deck;
+      const selectedFolder = isEdit ? deck.folderId : defaultFolderId;
+      const folderOptions = activeFolders()
+        .map(f => `<option value="${f.id}" ${selectedFolder === f.id ? 'selected' : ''}>${escapeHtml(f.name)}</option>`)
+        .join('');
+
+      openModal(`
+        <div class="p-6">
+          <h3 class="text-lg font-bold">${isEdit ? 'Edit / Move Deck' : 'New Deck'}</h3>
+          <div class="mt-4 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Deck Name</label>
+              <input id="m-deck-name" type="text" value="${isEdit ? escapeHtml(deck.name) : ''}" placeholder="e.g., Attic Greek Verbs" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Folder</label>
+              <select id="m-deck-folder" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                <option value="">Unfiled (Root)</option>
+                ${folderOptions}
+              </select>
+            </div>
+          </div>
+          <div class="mt-6 flex justify-end gap-2">
+            <button id="m-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Cancel</button>
+            <button id="m-save" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 dark:bg-sky-500 text-white">Save</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('m-save').onclick = async () => {
+        const name = normalizeText(document.getElementById('m-deck-name').value);
+        const folderId = document.getElementById('m-deck-folder').value || null;
+        if (!name) return showToast('Deck name is required.', 'error');
+        const t = nowMs();
+        if (isEdit) {
+          deck.name = name;
+          deck.folderId = folderId;
+          deck.updatedAt = t;
+        } else {
+          vault.decks.push({ id: uid(), folderId, name, reverseMode: false, createdAt: t, updatedAt: t, deleted: false });
+        }
+        await persistVault();
+        closeModal();
+        render();
+        showToast(isEdit ? 'Deck updated.' : 'Deck created.', 'success');
+      };
+    }
+
+    function showCardModal(deckId, card = null) {
+      const isEdit = !!card;
+      openModal(`
+        <div class="p-6">
+          <h3 class="text-lg font-bold">${isEdit ? 'Edit Card' : 'Add New Card'}</h3>
+          <div class="mt-4 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Front (Term / Script)</label>
+              <textarea id="m-card-front" rows="2" placeholder="Supports Devanagari, Arabic, Hebrew, Greek, Latin..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base focus:outline-none focus:ring-2 focus:ring-sky-500">${isEdit ? escapeHtml(card.front) : ''}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Back (Definition / Gloss)</label>
+              <textarea id="m-card-back" rows="2" placeholder="Meaning or translation" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">${isEdit ? escapeHtml(card.back) : ''}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Notes / Transliteration / Morphology (Optional)</label>
+              <textarea id="m-card-notes" rows="2" placeholder="IAST, root, declension, example..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">${isEdit ? escapeHtml(card.notes) : ''}</textarea>
+            </div>
+          </div>
+          <div class="mt-6 flex justify-end gap-2">
+            <button id="m-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Cancel</button>
+            <button id="m-save" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 dark:bg-sky-500 text-white">Save Card</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('m-save').onclick = async () => {
+        const front = normalizeText(document.getElementById('m-card-front').value);
+        const back = normalizeText(document.getElementById('m-card-back').value);
+        const notes = normalizeText(document.getElementById('m-card-notes').value);
+        if (!front || !back) return showToast('Front and Back fields are required.', 'error');
+        const t = nowMs();
+        if (isEdit) {
+          card.front = front;
+          card.back = back;
+          card.notes = notes;
+          card.updatedAt = t;
+        } else {
+          vault.cards.push(createEmptyCard(deckId, front, back, notes));
+        }
+        await persistVault();
+        closeModal();
+        render();
+        showToast(isEdit ? 'Card updated.' : 'Card added.', 'success');
+      };
+    }
+
+    /*************************************************************************
+     * 8. STUDY SESSION CONTROLLER
+     *************************************************************************/
+    function startStudyDeck(deckId) {
+      const deck = activeDecks().find(d => d.id === deckId);
+      if (!deck) return;
+      const now = nowMs();
+      const dueCards = activeCards()
+        .filter(c => c.deckId === deckId && (c.fsrs.state === 0 || c.fsrs.due <= now))
+        .sort((a, b) => a.fsrs.due - b.fsrs.due);
+
+      studySession = {
+        title: deck.name,
+        queue: dueCards,
+        currentIndex: 0,
+        flipped: false,
+        reverseMode: !!deck.reverseMode,
+        reviewedCount: 0,
+        sourceType: 'deck',
+        sourceId: deckId
+      };
+      currentView = 'study';
+      render();
+    }
+
+    function startStudyFolder(folderId) {
+      const folder = activeFolders().find(f => f.id === folderId);
+      if (!folder) return;
+      const folderIds = new Set(getDescendantFolderIds(folderId));
+      const deckIds = new Set(activeDecks().filter(d => folderIds.has(d.folderId)).map(d => d.id));
+      const now = nowMs();
+      const dueCards = activeCards()
+        .filter(c => deckIds.has(c.deckId) && (c.fsrs.state === 0 || c.fsrs.due <= now))
+        .sort((a, b) => a.fsrs.due - b.fsrs.due);
+
+      studySession = {
+        title: `${folder.name} (Folder)`,
+        queue: dueCards,
+        currentIndex: 0,
+        flipped: false,
+        reverseMode: false,
+        reviewedCount: 0,
+        sourceType: 'folder',
+        sourceId: folderId
+      };
+      currentView = 'study';
+      render();
+    }
+
+    async function rateCurrentCard(rating) {
+      const card = studySession.queue[studySession.currentIndex];
+      if (!card || !studySession.flipped) return;
+      const now = nowMs();
+      const result = FSRS.schedule(card.fsrs, rating, now, vault.settings);
+      card.fsrs = result.fsrs;
+      card.updatedAt = now;
+      studySession.reviewedCount++;
+
+      // If card is still due within 20 minutes (Learning/Relearning), re-queue it in this session
+      if (card.fsrs.due - now <= 20 * 60000) {
+        studySession.queue.push(card);
+      }
+
+      studySession.currentIndex++;
+      studySession.flipped = false;
+      await persistVault();
+      render();
+    }
+
+    /*************************************************************************
+     * 9. VIEW RENDERERS
+     *************************************************************************/
+    function renderDecksView() {
+      const allDue = activeCards().filter(c => c.fsrs.state === 0 || c.fsrs.due <= nowMs()).length;
+      const allTotal = activeCards().length;
+
+      function renderFolderNode(folder, depth = 0) {
+        const stats = getFolderStats(folder.id);
+        const isCollapsed = collapsedFolders.has(folder.id);
+        const childFolders = activeFolders().filter(f => f.parentId === folder.id);
+        const childDecks = activeDecks().filter(d => d.folderId === folder.id);
+
+        return `
+          <div class="mb-3 ${depth > 0 ? 'ml-4 pl-3 border-l-2 border-slate-200 dark:border-slate-800' : ''}">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 shadow-xs">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <button data-toggle-folder="${folder.id}" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+                  <svg class="w-4 h-4 text-slate-400 transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                  <svg class="w-5 h-5 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+                  <span class="font-semibold text-sm md:text-base truncate">${escapeHtml(folder.name)}</span>
+                </button>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${stats.due > 0 ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">${stats.due} due</span>
+                  <span class="hidden sm:inline text-xs text-slate-400">${stats.newCount} new · ${stats.total} total</span>
+                  ${stats.due > 0 ? `<button data-study-folder="${folder.id}" class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-sky-500 text-white text-xs font-medium hover:opacity-90">Study</button>` : ''}
+                  <button data-edit-folder="${folder.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800" title="Edit Folder">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                  </button>
+                  <button data-delete-folder="${folder.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40" title="Delete Folder">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              ${!isCollapsed ? `
+                <div class="mt-3 space-y-2">
+                  ${childDecks.map(d => renderDeckRow(d)).join('')}
+                  ${childFolders.map(cf => renderFolderNode(cf, depth + 1)).join('')}
+                  ${childDecks.length === 0 && childFolders.length === 0 ? `<p class="text-xs text-slate-400 pl-7 py-1 italic">Empty folder</p>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDeckRow(deck) {
+        const s = getDeckStats(deck.id);
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 pl-3 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <button data-open-deck="${deck.id}" class="flex-1 text-left min-w-0">
+              <div class="font-medium text-sm text-slate-900 dark:text-slate-100 truncate">${escapeHtml(deck.name)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2">
+                <span class="${s.due > 0 ? 'text-sky-600 dark:text-sky-400 font-semibold' : ''}">${s.due} Due</span>
+                <span>·</span>
+                <span>${s.newCount} New</span>
+                <span>·</span>
+                <span>${s.total} Total</span>
+              </div>
+            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-study-deck="${deck.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${s.due > 0 ? 'bg-sky-600 text-white hover:bg-sky-700' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">
+                Study
+              </button>
+              <button data-edit-deck="${deck.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200" title="Edit / Move Deck">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              </button>
+              <button data-delete-deck="${deck.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Delete Deck">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const rootFolders = activeFolders().filter(f => !f.parentId);
+      const unfiledDecks = activeDecks().filter(d => !d.folderId);
+
+      return `
+        <div class="animate-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight">Decks &amp; Folders</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">${allDue} cards due across ${allTotal} total cards</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-new-folder" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800">+ Folder</button>
+              <button id="btn-new-deck" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-sky-500 text-white hover:opacity-90">+ Deck</button>
+            </div>
+          </div>
+
+          <div>
+            ${rootFolders.map(f => renderFolderNode(f, 0)).join('')}
+          </div>
+
+          ${unfiledDecks.length > 0 ? `
+            <div class="mt-5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 px-1">Unfiled Decks</h3>
+              <div class="space-y-2 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3">
+                ${unfiledDecks.map(d => renderDeckRow(d)).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    let deckSearchQuery = '';
+    function renderDeckDetailView() {
+      const deck = activeDecks().find(d => d.id === activeDeckId);
+      if (!deck) { currentView = 'decks'; return renderDecksView(); }
+      const stats = getDeckStats(deck.id);
+      const q = deckSearchQuery.toLowerCase();
+      const cards = activeCards()
+        .filter(c => c.deckId === deck.id)
+        .filter(c => !q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q) || (c.notes || '').toLowerCase().includes(q));
+
+      return `
+        <div class="animate-fade-up">
+          <button id="btn-back-decks" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white mb-4">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Back to Decks
+          </button>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-bold">${escapeHtml(deck.name)}</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${stats.due} due · ${stats.newCount} new · ${stats.total} total</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium cursor-pointer">
+                  <input id="toggle-reverse-mode" type="checkbox" ${deck.reverseMode ? 'checked' : ''} class="rounded text-sky-600 focus:ring-sky-500" />
+                  Reverse (Back → Front)
+                </label>
+                <button id="btn-add-card" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">+ Card</button>
+                <button id="btn-study-this-deck" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700">Study Now</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <input id="deck-search-input" type="search" value="${escapeHtml(deckSearchQuery)}" placeholder="Search cards in this deck..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <div class="space-y-2.5">
+            ${cards.length === 0 ? `<div class="text-center py-12 text-sm text-slate-400">No cards found. Add a card or import via TSV.</div>` : cards.map(c => {
+              const scFront = detectScript(c.front);
+              const scBack = detectScript(c.back);
+              return `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 flex items-start justify-between gap-3">
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${scFront.badgeCls}">${scFront.label}</span>
+                      <span class="text-[11px] text-slate-400">${FSRS.STATE_LABELS[c.fsrs.state]} · S:${c.fsrs.stability.toFixed(1)}d</span>
+                    </div>
+                    <div dir="${scFront.dir}" class="${scFront.smCls} font-semibold text-slate-900 dark:text-white">${escapeHtml(c.front)}</div>
+                    <div dir="${scBack.dir}" class="text-sm text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(c.back)}</div>
+                    ${c.notes ? `<div class="text-xs text-slate-400 mt-1.5 italic">${escapeHtml(c.notes)}</div>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button data-edit-card="${c.id}" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800" title="Edit Card">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                    </button>
+                    <button data-delete-card="${c.id}" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40" title="Delete Card">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudyView() {
+      if (!studySession.sourceId) {
+        const decks = activeDecks();
+        return `
+          <div class="animate-fade-up max-w-xl mx-auto text-center py-12">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-4">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <h2 class="text-xl font-bold">Choose a Deck to Study</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-6">Pick any deck below or launch a folder session from Decks &amp; Folders.</p>
+            <div class="grid gap-2 text-left">
+              ${decks.map(d => {
+                const s = getDeckStats(d.id);
+                return `
+                  <button data-study-deck="${d.id}" class="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 transition-colors">
+                    <span class="font-semibold text-sm">${escapeHtml(d.name)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${s.due > 0 ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}">${s.due} due</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const card = studySession.queue[studySession.currentIndex];
+      if (!card) {
+        return `
+          <div class="animate-fade-up max-w-md mx-auto text-center py-16">
+            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h2 class="text-2xl font-bold">Session Complete!</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">You reviewed <strong>${studySession.reviewedCount}</strong> cards in <strong>${escapeHtml(studySession.title)}</strong>. All due items are scheduled with FSRS.</p>
+            <button id="btn-finish-study" class="mt-6 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-500 text-white text-sm font-semibold">Back to Decks</button>
+          </div>
+        `;
+      }
+
+      const promptText = studySession.reverseMode ? card.back : card.front;
+      const answerText = studySession.reverseMode ? card.front : card.back;
+      const promptScript = detectScript(promptText);
+      const answerScript = detectScript(answerText);
+      const now = nowMs();
+      const previews = FSRS.previewAll(card.fsrs, now, vault.settings);
+      const rPct = FSRS.currentRetrievabilityPct(card.fsrs, now);
+      const remaining = studySession.queue.length - studySession.currentIndex;
+
+      return `
+        <div class="animate-fade-up max-w-2xl mx-auto">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="font-bold text-base truncate">${escapeHtml(studySession.title)}</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${remaining} remaining · ${studySession.reviewedCount} done ${studySession.reverseMode ? '· Reverse' : ''}</p>
+            </div>
+            <button id="btn-toggle-telemetry" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 ${vault.settings.showTelemetry ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900' : 'text-slate-500'}">
+              FSRS Stats
+            </button>
+          </div>
+
+          ${vault.settings.showTelemetry ? `
+            <div class="mb-4 px-3.5 py-2 rounded-xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+              <span>State: <strong class="text-slate-900 dark:text-white">${FSRS.STATE_LABELS[card.fsrs.state]}</strong></span>
+              <span>D: <strong class="text-slate-900 dark:text-white">${card.fsrs.difficulty ? card.fsrs.difficulty.toFixed(2) : '—'}</strong></span>
+              <span>S: <strong class="text-slate-900 dark:text-white">${card.fsrs.stability ? card.fsrs.stability.toFixed(2) + 'd' : '—'}</strong></span>
+              <span>R: <strong class="text-slate-900 dark:text-white">${rPct}%</strong></span>
+              <span>Lapses: <strong class="text-slate-900 dark:text-white">${card.fsrs.lapses}</strong></span>
+            </div>
+          ` : ''}
+
+          <!-- Flashcard Surface -->
+          <div id="study-card-surface" class="cursor-pointer select-none min-h-[280px] sm:min-h-[320px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm flex flex-col items-center justify-center text-center transition-all hover:border-sky-300 dark:hover:border-sky-700">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold mb-4 ${promptScript.badgeCls}">${promptScript.label}</span>
+            <div dir="${promptScript.dir}" class="${promptScript.cls} font-semibold text-slate-900 dark:text-white w-full break-words">
+              ${escapeHtml(promptText)}
+            </div>
+
+            ${studySession.flipped ? `
+              <div class="w-full border-t border-slate-200 dark:border-slate-800 my-6"></div>
+              <div dir="${answerScript.dir}" class="${answerScript.cls} text-slate-800 dark:text-slate-100 w-full break-words">
+                ${escapeHtml(answerText)}
+              </div>
+              ${card.notes ? `
+                <div class="mt-4 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-lg">
+                  ${escapeHtml(card.notes)}
+                </div>
+              ` : ''}
+            ` : `
+              <p class="mt-10 text-xs font-medium text-slate-400">Tap card or press Space to reveal answer</p>
+            `}
+          </div>
+
+          <!-- Action Controls -->
+          <div class="mt-5">
+            ${!studySession.flipped ? `
+              <button id="btn-show-answer" class="w-full py-3.5 rounded-2xl bg-slate-900 dark:bg-sky-500 text-white font-semibold text-sm shadow-sm hover:opacity-95 active:scale-[0.99] transition-all">
+                Show Answer (Space)
+              </button>
+            ` : `
+              <div class="grid grid-cols-4 gap-2 sm:gap-3">
+                <button data-rate="1" class="py-3 px-2 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors">
+                  <div class="text-xs sm:text-sm font-bold">Again</div>
+                  <div class="text-[11px] opacity-80 mt-0.5">${previews[1].intervalLabel}</div>
+                </button>
+                <button data-rate="2" class="py-3 px-2 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors">
+                  <div class="text-xs sm:text-sm font-bold">Hard</div>
+                  <div class="text-[11px] opacity-80 mt-0.5">${previews[2].intervalLabel}</div>
+                </button>
+                <button data-rate="3" class="py-3 px-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors">
+                  <div class="text-xs sm:text-sm font-bold">Good</div>
+                  <div class="text-[11px] opacity-80 mt-0.5">${previews[3].intervalLabel}</div>
+                </button>
+                <button data-rate="4" class="py-3 px-2 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-900 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition-colors">
+                  <div class="text-xs sm:text-sm font-bold">Easy</div>
+                  <div class="text-[11px] opacity-80 mt-0.5">${previews[4].intervalLabel}</div>
+                </button>
+              </div>
+              <p class="hidden sm:block text-center text-[11px] text-slate-400 mt-2.5">Keyboard shortcuts: 1 (Again) · 2 (Hard) · 3 (Good) · 4 (Easy)</p>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function parseImportText() {
+      const raw = importState.rawText || '';
+      if (!raw.trim()) return [];
+      const sep = importState.cardSeparator === 'custom' ? (importState.customCardSeparator || '\n') : importState.cardSeparator;
+      const delim = importState.fieldDelimiter === 'custom' ? (importState.customFieldDelimiter || '\t') : importState.fieldDelimiter;
+
+      const records = raw.split(sep).map(r => r.trim()).filter(Boolean);
+      const parsed = [];
+      for (const rec of records) {
+        const parts = rec.split(delim);
+        if (parts.length >= 2) {
+          const front = normalizeText(parts[0]);
+          const back = normalizeText(parts[1]);
+          const notes = parts.length >= 3 ? normalizeText(parts.slice(2).join(' ')) : '';
+          if (front && back) {
+            parsed.push({ front, back, notes, script: detectScript(front) });
+          }
+        }
+      }
+      return parsed;
+    }
+
+    function renderImportView() {
+      const decks = activeDecks();
+      const folders = activeFolders();
+      if (!importState.targetDeckId && decks.length > 0) importState.targetDeckId = decks[0].id;
+      const parsed = parseImportText();
+
+      return `
+        <div class="animate-fade-up space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Import &amp; Export</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Quizlet-compatible tab-delimited (TSV) importer with automatic Unicode NFC normalization &amp; script detection.</p>
+          </div>
+
+          <!-- Import Card -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base">Import Cards (Tab-Delimited / Quizlet)</h3>
+              <label class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700">
+                Upload .tsv / .txt
+                <input id="import-file-input" type="file" accept=".tsv,.txt,.csv" class="hidden" />
+              </label>
+            </div>
+
+            <textarea id="import-textarea" rows="6" placeholder="Paste Quizlet export here:&#10;अग्निः&#9;fire&#9;agníḥ (m.)&#10;كِتَابٌ&#9;book&#9;kitābun&#10;ἀλήθεια&#9;truth&#9;alētheia" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">${escapeHtml(importState.rawText)}</textarea>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Between Term &amp; Definition</label>
+                <div class="flex gap-2">
+                  <select id="import-field-delim" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                    <option value="	" ${importState.fieldDelimiter === '\t' ? 'selected' : ''}>Tab (Quizlet default)</option>
+                    <option value="," ${importState.fieldDelimiter === ',' ? 'selected' : ''}>Comma (,)</option>
+                    <option value=";" ${importState.fieldDelimiter === ';' ? 'selected' : ''}>Semicolon (;)</option>
+                    <option value="custom" ${importState.fieldDelimiter === 'custom' ? 'selected' : ''}>Custom</option>
+                  </select>
+                  ${importState.fieldDelimiter === 'custom' ? `<input id="import-custom-delim" type="text" value="${escapeHtml(importState.customFieldDelimiter)}" class="w-20 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />` : ''}
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Between Cards</label>
+                <div class="flex gap-2">
+                  <select id="import-card-sep" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                    <option value="\n" ${importState.cardSeparator === '\n' ? 'selected' : ''}>Newline (Quizlet default)</option>
+                    <option value="\n\n" ${importState.cardSeparator === '\n\n' ? 'selected' : ''}>Double Newline</option>
+                    <option value="custom" ${importState.cardSeparator === 'custom' ? 'selected' : ''}>Custom</option>
+                  </select>
+                  ${importState.cardSeparator === 'custom' ? `<input id="import-custom-sep" type="text" value="${escapeHtml(importState.customCardSeparator)}" class="w-20 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />` : ''}
+                </div>
+              </div>
+            </div>
+
+            <!-- Destination -->
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Destination</label>
+                <select id="import-target-mode" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                  <option value="existing" ${importState.targetMode === 'existing' ? 'selected' : ''}>Add to Existing Deck</option>
+                  <option value="new" ${importState.targetMode === 'new' ? 'selected' : ''}>Create New Deck</option>
+                </select>
+              </div>
+              ${importState.targetMode === 'existing' ? `
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 mb-1">Select Deck</label>
+                  <select id="import-target-deck" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                    ${decks.map(d => `<option value="${d.id}" ${importState.targetDeckId === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
+                  </select>
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">New Deck Name</label>
+                    <input id="import-new-deck-name" type="text" value="${escapeHtml(importState.newDeckName)}" placeholder="Deck name" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Folder</label>
+                    <select id="import-new-deck-folder" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                      <option value="">Unfiled</option>
+                      ${folders.map(f => `<option value="${f.id}" ${importState.newDeckFolderId === f.id ? 'selected' : ''}>${escapeHtml(f.name)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              `}
+            </div>
+
+            <!-- Live Preview -->
+            <div class="pt-2">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">Live Preview (${parsed.length} valid cards)</span>
+                <button id="btn-run-import" ${parsed.length === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-40">
+                  Import ${parsed.length} Cards
+                </button>
+              </div>
+              ${parsed.length > 0 ? `
+                <div class="max-h-56 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 sticky top-0">
+                      <tr>
+                        <th class="p-2.5">Script</th>
+                        <th class="p-2.5">Front</th>
+                        <th class="p-2.5">Back</th>
+                        <th class="p-2.5">Notes</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                      ${parsed.slice(0, 50).map(p => `
+                        <tr>
+                          <td class="p-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${p.script.badgeCls}">${p.script.label}</span></td>
+                          <td dir="${p.script.dir}" class="p-2.5 font-medium">${escapeHtml(p.front)}</td>
+                          <td class="p-2.5">${escapeHtml(p.back)}</td>
+                          <td class="p-2.5 text-slate-400">${escapeHtml(p.notes)}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Export TSV Card -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+            <h3 class="font-bold text-base mb-3">Export Deck to Quizlet TSV</h3>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <select id="export-deck-select" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                ${decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('')}
+              </select>
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+                <input id="export-include-notes" type="checkbox" checked class="rounded text-sky-600" />
+                Include Notes column
+              </label>
+              <button id="btn-export-tsv" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-500 text-white text-xs font-semibold">Download .tsv</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettingsView() {
+      const s = vault.settings;
+      const lastSyncText = s.lastSyncAt ? new Date(s.lastSyncAt).toLocaleString() : 'Never';
+
+      return `
+        <div class="animate-fade-up space-y-6 max-w-2xl">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Sync &amp; Settings</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Configure FSRS scheduling, offline storage, and optional Google Drive sync.</p>
+          </div>
+
+          <!-- FSRS Parameters -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="font-bold text-base">FSRS Scheduler</h3>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Desired Retention</span>
+                <span id="retention-val" class="text-sky-600 dark:text-sky-400">${Math.round(s.desiredRetention * 100)}%</span>
+              </div>
+              <input id="setting-retention" type="range" min="0.80" max="0.97" step="0.01" value="${s.desiredRetention}" class="w-full accent-sky-600" />
+              <p class="text-[11px] text-slate-400 mt-1">Higher retention increases daily review volume. Recommended: 88% – 90%.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Maximum Interval (Days)</label>
+                <input id="setting-max-interval" type="number" min="30" max="36500" value="${s.maxInterval}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div class="flex items-center justify-between pt-4">
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Show FSRS Telemetry on Cards</span>
+                <input id="setting-telemetry" type="checkbox" ${s.showTelemetry ? 'checked' : ''} class="w-4 h-4 accent-sky-600" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Google Drive Sync -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base">Google Drive Sync</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${driveAccessToken ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">
+                ${driveAccessToken ? 'Connected' : 'Not Connected'}
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Syncs a single vault file (<code>lexicon-fsrs-vault.json</code>) directly from your browser to Google Drive using <code>drive.file</code> scope. Last sync: <strong>${escapeHtml(lastSyncText)}</strong>.
+            </p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Google OAuth 2.0 Web Client ID</label>
+              <div class="flex gap-2">
+                <input id="setting-google-client-id" type="text" value="${escapeHtml(s.googleClientId || '')}" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-mono" />
+                <button id="btn-google-connect" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-sky-500 text-white text-xs font-semibold shrink-0">Connect</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              <button id="btn-drive-merge" class="px-3 py-2.5 rounded-xl bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700">Sync Now (Smart Merge)</button>
+              <button id="btn-drive-push" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Push Local → Drive</button>
+              <button id="btn-drive-pull" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Pull Drive → Local</button>
+            </div>
+          </div>
+
+          <!-- Offline Storage & Local Backup -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base">Offline Storage &amp; Local Backup</h3>
+              <span class="text-xs font-medium text-slate-500">Persistence: <strong>${escapeHtml(persistenceStatus)}</strong></span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">All decks, folders, and FSRS review history are stored locally in IndexedDB (<code>LexiconFSRS</code>) with automatic localStorage backup.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-export-json" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold">Export JSON Backup</button>
+              <label class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800">
+                Import JSON Backup
+                <input id="input-import-json" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 10. MAIN RENDER & EVENT BINDING
+     *************************************************************************/
+    function updateNavStyles() {
+      const titles = {
+        decks: 'Lexicon FSRS',
+        'deck-detail': 'Deck Details',
+        study: 'Study Session',
+        import: 'Import / Export',
+        settings: 'Sync & Settings'
+      };
+      document.getElementById('mobile-header-title').textContent = titles[currentView] || 'Lexicon FSRS';
+
+      const activeKey = currentView === 'deck-detail' ? 'decks' : currentView;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.nav === activeKey;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+          isActive
+            ? 'bg-slate-900 text-white dark:bg-sky-500/20 dark:text-sky-300'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.nav === activeKey;
+        btn.className = `mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium transition-colors ${
+          isActive ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+    }
+
+    function render() {
+      updateNavStyles();
+      const main = document.getElementById('main-view');
+      if (currentView === 'decks') main.innerHTML = renderDecksView();
+      else if (currentView === 'deck-detail') main.innerHTML = renderDeckDetailView();
+      else if (currentView === 'study') main.innerHTML = renderStudyView();
+      else if (currentView === 'import') main.innerHTML = renderImportView();
+      else if (currentView === 'settings') main.innerHTML = renderSettingsView();
+
+      bindViewEvents();
+    }
+
+    function bindViewEvents() {
+      // Decks view
+      const btnNewFolder = document.getElementById('btn-new-folder');
+      if (btnNewFolder) btnNewFolder.onclick = () => showFolderModal();
+      const btnNewDeck = document.getElementById('btn-new-deck');
+      if (btnNewDeck) btnNewDeck.onclick = () => showDeckModal();
+
+      document.querySelectorAll('[data-toggle-folder]').forEach(el => {
+        el.onclick = () => {
+          const id = el.dataset.toggleFolder;
+          if (collapsedFolders.has(id)) collapsedFolders.delete(id);
+          else collapsedFolders.add(id);
+          render();
+        };
+      });
+      document.querySelectorAll('[data-study-folder]').forEach(el => {
+        el.onclick = () => startStudyFolder(el.dataset.studyFolder);
+      });
+      document.querySelectorAll('[data-edit-folder]').forEach(el => {
+        el.onclick = () => {
+          const f = activeFolders().find(x => x.id === el.dataset.editFolder);
+          if (f) showFolderModal(f);
+        };
+      });
+      document.querySelectorAll('[data-delete-folder]').forEach(el => {
+        el.onclick = () => {
+          const f = activeFolders().find(x => x.id === el.dataset.deleteFolder);
+          if (!f) return;
+          showConfirmModal('Delete Folder?', `Delete "${f.name}"? Decks inside will be moved to Unfiled.`, 'Delete', async () => {
+            const t = nowMs();
+            f.deleted = true;
+            f.updatedAt = t;
+            vault.decks.forEach(d => { if (d.folderId === f.id) { d.folderId = null; d.updatedAt = t; } });
+            vault.folders.forEach(cf => { if (cf.parentId === f.id) { cf.parentId = null; cf.updatedAt = t; } });
+            await persistVault();
+            render();
+            showToast('Folder deleted.', 'info');
+          });
+        };
+      });
+      document.querySelectorAll('[data-open-deck]').forEach(el => {
+        el.onclick = () => {
+          activeDeckId = el.dataset.openDeck;
+          deckSearchQuery = '';
+          currentView = 'deck-detail';
+          render();
+        };
+      });
+      document.querySelectorAll('[data-study-deck]').forEach(el => {
+        el.onclick = () => startStudyDeck(el.dataset.studyDeck);
+      });
+      document.querySelectorAll('[data-edit-deck]').forEach(el => {
+        el.onclick = () => {
+          const d = activeDecks().find(x => x.id === el.dataset.editDeck);
+          if (d) showDeckModal(d);
+        };
+      });
+      document.querySelectorAll('[data-delete-deck]').forEach(el => {
+        el.onclick = () => {
+          const d = activeDecks().find(x => x.id === el.dataset.deleteDeck);
+          if (!d) return;
+          showConfirmModal('Delete Deck?', `Delete "${d.name}" and all its cards?`, 'Delete', async () => {
+            const t = nowMs();
+            d.deleted = true;
+            d.updatedAt = t;
+            vault.cards.forEach(c => { if (c.deckId === d.id) { c.deleted = true; c.updatedAt = t; } });
+            await persistVault();
+            render();
+            showToast('Deck deleted.', 'info');
+          });
+        };
+      });
+
+      // Deck Detail view
+      const btnBack = document.getElementById('btn-back-decks');
+      if (btnBack) btnBack.onclick = () => { currentView = 'decks'; render(); };
+      const btnAddCard = document.getElementById('btn-add-card');
+      if (btnAddCard) btnAddCard.onclick = () => showCardModal(activeDeckId);
+      const btnStudyThis = document.getElementById('btn-study-this-deck');
+      if (btnStudyThis) btnStudyThis.onclick = () => startStudyDeck(activeDeckId);
+      const toggleRev = document.getElementById('toggle-reverse-mode');
+      if (toggleRev) toggleRev.onchange = async () => {
+        const d = activeDecks().find(x => x.id === activeDeckId);
+        if (d) { d.reverseMode = toggleRev.checked; d.updatedAt = nowMs(); await persistVault(); }
+      };
+      const searchIn = document.getElementById('deck-search-input');
+      if (searchIn) searchIn.oninput = (e) => {
+        deckSearchQuery = e.target.value;
+        render();
+        const el = document.getElementById('deck-search-input');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      };
+      document.querySelectorAll('[data-edit-card]').forEach(el => {
+        el.onclick = () => {
+          const c = activeCards().find(x => x.id === el.dataset.editCard);
+          if (c) showCardModal(activeDeckId, c);
+        };
+      });
+      document.querySelectorAll('[data-delete-card]').forEach(el => {
+        el.onclick = () => {
+          const c = activeCards().find(x => x.id === el.dataset.deleteCard);
+          if (!c) return;
+          showConfirmModal('Delete Card?', 'Remove this flashcard permanently?', 'Delete', async () => {
+            c.deleted = true;
+            c.updatedAt = nowMs();
+            await persistVault();
+            render();
+            showToast('Card deleted.', 'info');
+          });
+        };
+      });
+
+      // Study view
+      const cardSurface = document.getElementById('study-card-surface');
+      if (cardSurface) cardSurface.onclick = () => {
+        if (!studySession.flipped) { studySession.flipped = true; render(); }
+      };
+      const btnShowAns = document.getElementById('btn-show-answer');
+      if (btnShowAns) btnShowAns.onclick = () => { studySession.flipped = true; render(); };
+      document.querySelectorAll('[data-rate]').forEach(el => {
+        el.onclick = () => rateCurrentCard(Number(el.dataset.rate));
+      });
+      const btnToggleTel = document.getElementById('btn-toggle-telemetry');
+      if (btnToggleTel) btnToggleTel.onclick = async () => {
+        vault.settings.showTelemetry = !vault.settings.showTelemetry;
+        await persistVault();
+        render();
+      };
+      const btnFinish = document.getElementById('btn-finish-study');
+      if (btnFinish) btnFinish.onclick = () => { studySession.sourceId = null; currentView = 'decks'; render(); };
+
+      // Import / Export view
+      const impArea = document.getElementById('import-textarea');
+      if (impArea) impArea.oninput = (e) => {
+        importState.rawText = e.target.value;
+        render();
+        const el = document.getElementById('import-textarea');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      };
+      const impFile = document.getElementById('import-file-input');
+      if (impFile) impFile.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => { importState.rawText = reader.result; render(); showToast(`Loaded ${file.name}`, 'success'); };
+        reader.readAsText(file, 'UTF-8');
+      };
+      const impDelim = document.getElementById('import-field-delim');
+      if (impDelim) impDelim.onchange = (e) => { importState.fieldDelimiter = e.target.value; render(); };
+      const impCustomDelim = document.getElementById('import-custom-delim');
+      if (impCustomDelim) impCustomDelim.oninput = (e) => { importState.customFieldDelimiter = e.target.value; render(); };
+      const impSep = document.getElementById('import-card-sep');
+      if (impSep) impSep.onchange = (e) => { importState.cardSeparator = e.target.value; render(); };
+      const impCustomSep = document.getElementById('import-custom-sep');
+      if (impCustomSep) impCustomSep.oninput = (e) => { importState.customCardSeparator = e.target.value; render(); };
+      const impMode = document.getElementById('import-target-mode');
+      if (impMode) impMode.onchange = (e) => { importState.targetMode = e.target.value; render(); };
+      const impTargetDeck = document.getElementById('import-target-deck');
+      if (impTargetDeck) impTargetDeck.onchange = (e) => { importState.targetDeckId = e.target.value; };
+      const impNewName = document.getElementById('import-new-deck-name');
+      if (impNewName) impNewName.oninput = (e) => { importState.newDeckName = e.target.value; };
+      const impNewFolder = document.getElementById('import-new-deck-folder');
+      if (impNewFolder) impNewFolder.onchange = (e) => { importState.newDeckFolderId = e.target.value; };
+
+      const btnRunImport = document.getElementById('btn-run-import');
+      if (btnRunImport) btnRunImport.onclick = async () => {
+        const parsed = parseImportText();
+        if (parsed.length === 0) return;
+        let deckId = importState.targetDeckId;
+        if (importState.targetMode === 'new') {
+          const name = normalizeText(importState.newDeckName);
+          if (!name) return showToast('Enter a name for the new deck.', 'error');
+          const t = nowMs();
+          const newDeck = { id: uid(), folderId: importState.newDeckFolderId || null, name, reverseMode: false, createdAt: t, updatedAt: t, deleted: false };
+          vault.decks.push(newDeck);
+          deckId = newDeck.id;
+        }
+        for (const p of parsed) {
+          vault.cards.push(createEmptyCard(deckId, p.front, p.back, p.notes));
+        }
+        await persistVault();
+        importState.rawText = '';
+        importState.newDeckName = '';
+        showToast(`Imported ${parsed.length} cards!`, 'success');
+        activeDeckId = deckId;
+        currentView = 'deck-detail';
+        render();
+      };
+
+      const btnExportTsv = document.getElementById('btn-export-tsv');
+      if (btnExportTsv) btnExportTsv.onclick = () => {
+        const deckId = document.getElementById('export-deck-select').value;
+        const includeNotes = document.getElementById('export-include-notes').checked;
+        const deck = activeDecks().find(d => d.id === deckId);
+        if (!deck) return;
+        const cards = activeCards().filter(c => c.deckId === deckId);
+        const lines = cards.map(c => includeNotes && c.notes ? `${c.front}\t${c.back}\t${c.notes}` : `${c.front}\t${c.back}`);
+        const blob = new Blob([lines.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${deck.name.replace(/\s+/g, '_').toLowerCase()}.tsv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${cards.length} cards to TSV.`, 'success');
+      };
+
+      // Settings view
+      const retSlider = document.getElementById('setting-retention');
+      if (retSlider) retSlider.oninput = async (e) => {
+        vault.settings.desiredRetention = Number(e.target.value);
+        document.getElementById('retention-val').textContent = `${Math.round(vault.settings.desiredRetention * 100)}%`;
+        await persistVault();
+      };
+      const maxIvl = document.getElementById('setting-max-interval');
+      if (maxIvl) maxIvl.onchange = async (e) => {
+        vault.settings.maxInterval = Math.max(30, Number(e.target.value) || 36500);
+        await persistVault();
+      };
+      const setTel = document.getElementById('setting-telemetry');
+      if (setTel) setTel.onchange = async (e) => {
+        vault.settings.showTelemetry = e.target.checked;
+        await persistVault();
+      };
+      const gClientIn = document.getElementById('setting-google-client-id');
+      if (gClientIn) gClientIn.onchange = async (e) => {
+        vault.settings.googleClientId = e.target.value.trim();
+        await persistVault();
+      };
+      const btnGConn = document.getElementById('btn-google-connect');
+      if (btnGConn) btnGConn.onclick = connectGoogleDrive;
+      const btnMerge = document.getElementById('btn-drive-merge');
+      if (btnMerge) btnMerge.onclick = () => runDriveAction('merge');
+      const btnPush = document.getElementById('btn-drive-push');
+      if (btnPush) btnPush.onclick = () => runDriveAction('push');
+      const btnPull = document.getElementById('btn-drive-pull');
+      if (btnPull) btnPull.onclick = () => runDriveAction('pull');
+
+      const btnExpJson = document.getElementById('btn-export-json');
+      if (btnExpJson) btnExpJson.onclick = () => {
+        const blob = new Blob([JSON.stringify(vault, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lexicon-fsrs-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON backup downloaded.', 'success');
+      };
+
+      const inpImpJson = document.getElementById('input-import-json');
+      if (inpImpJson) inpImpJson.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed.folders || !parsed.decks || !parsed.cards) throw new Error('Invalid vault format');
+            vault = mergeVaults(vault, parsed);
+            await persistVault();
+            render();
+            showToast('Backup merged successfully!', 'success');
+          } catch (err) {
+            showToast(`Import failed: ${err.message}`, 'error');
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      };
+    }
+
+    /*************************************************************************
+     * 11. GLOBAL NAVIGATION, THEME, KEYBOARD SHORTCUTS & BOOTSTRAP
+     *************************************************************************/
+    function applyTheme(theme) {
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+    }
+
+    async function toggleTheme() {
+      vault.settings.theme = vault.settings.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(vault.settings.theme);
+      await persistVault();
+    }
+
+    function updateNetworkUI() {
+      const online = navigator.onLine;
+      const sb = document.getElementById('sidebar-network-badge');
+      const md = document.getElementById('mobile-network-dot');
+      if (sb) sb.innerHTML = `<span class="w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-amber-500'}"></span> ${online ? 'Online' : 'Offline'}`;
+      if (md) md.className = `w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-amber-500'}`;
+    }
+
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentView = btn.dataset.nav;
+        render();
+      });
+    });
+
+    document.getElementById('sidebar-theme-btn').addEventListener('click', toggleTheme);
+    document.getElementById('mobile-theme-btn').addEventListener('click', toggleTheme);
+    window.addEventListener('online', updateNetworkUI);
+    window.addEventListener('offline', updateNetworkUI);
+
+    // Keyboard shortcuts for Study view
+    window.addEventListener('keydown', (e) => {
+      if (currentView !== 'study') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!studySession.flipped && studySession.queue[studySession.currentIndex]) {
+          studySession.flipped = true;
+          render();
+        }
+      } else if (studySession.flipped && ['1', '2', '3', '4'].includes(e.key)) {
+        e.preventDefault();
+        rateCurrentCard(Number(e.key));
+      }
+    });
+
+    // Bootstrap app
+    (async function init() {
+      updateNetworkUI();
+
+      // Request persistent storage for iOS Safari / desktop browsers
+      if (navigator.storage && navigator.storage.persist) {
+        try {
+          const persisted = await navigator.storage.persist();
+          persistenceStatus = persisted ? 'Persistent (Protected)' : 'Best-Effort';
+        } catch {
+          persistenceStatus = 'Standard';
+        }
+      } else {
+        persistenceStatus = 'Standard';
+      }
+
+      const loaded = await StorageEngine.loadVault();
+      if (loaded) {
+        vault = loaded;
+      } else {
+        vault = createSampleVault();
+        await persistVault();
+      }
+
+      applyTheme(vault.settings.theme || 'light');
+      render();
+    })();
+  </script>
+</body>
+</html>
